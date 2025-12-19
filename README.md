@@ -4,7 +4,43 @@
 
 ReelFlow AI uses Motia's event-driven architecture to orchestrate AI services, transforming YouTube videos into 5 excellent, viral-ready Instagram captions with hashtags.
 
-## 🎯 The Problem
+**🔗 Repository**: https://github.com/tosif121/reel-flow.git
+
+## 🚀 Quick Start
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/tosif121/reel-flow.git
+cd reel-flow
+
+# 2. Install backend dependencies
+npm install
+
+# 3. Set up environment variables
+cp .env.example .env.local
+# Edit .env.local and add your API keys:
+# - Get Perplexity API key: https://www.perplexity.ai/settings/api
+# - Get Deepgram API key: https://console.deepgram.com/
+
+# 4. Start Motia backend (Terminal 1)
+npm run dev
+# Backend runs on http://localhost:3001
+
+# 5. Install and start UI (Terminal 2)
+cd reelflow-ui
+npm install
+npm run dev
+# UI runs on http://localhost:3000
+
+# 6. Test the system
+# Open http://localhost:3000 in your browser
+# Submit a YouTube video URL and get 5 viral Instagram captions!
+
+# 7. View Motia Workbench (optional)
+# Open http://localhost:3001 to see the workflow visualization
+```
+
+## � TMhe Problem
 
 Content creators struggle with Instagram caption creation:
 - Spend 2+ hours writing captions for each video
@@ -28,34 +64,34 @@ Content creators struggle with Instagram caption creation:
 
 **Time saved**: 2+ hours → 30-60 seconds
 
-## 🚀 Quick Start
+## 🔧 Prerequisites
+
+Before running ReelFlow AI, make sure you have:
+
+- **Node.js** (v18 or higher)
+- **Redis** server running locally
+- **API Keys**:
+  - [Perplexity AI API Key](https://www.perplexity.ai/settings/api)
+  - [Deepgram API Key](https://console.deepgram.com/)
+
+## 📋 Environment Setup
+
+Create a `.env.local` file in the root directory with your API keys:
 
 ```bash
-# 1. Install backend dependencies
-npm install
+# ReelFlow AI Environment Variables
+MODE=production
 
-# 2. Set up environment variables
-cp .env.example .env
-# Add your Perplexity AI and Deepgram API keys to .env file
-# Get Perplexity API key: https://www.perplexity.ai/settings/api
-# Get Deepgram API key: https://console.deepgram.com/
+# API Keys (required)
+PERPLEXITY_API_KEY=your_perplexity_api_key_here
+DEEPGRAM_API_KEY=your_deepgram_api_key_here
 
-# 3. Start Motia backend (Terminal 1)
-npm run dev
-# Backend runs on http://localhost:3001
+# Motia Configuration
+MOTIA_PORT=3001
+MOTIA_ENV=development
 
-# 4. Install and start UI (Terminal 2)
-cd reelflow-ui
-npm install
-npm run dev
-# UI runs on http://localhost:3000
-
-# 5. Test the system
-# Open http://localhost:3000 in your browser
-# Submit a YouTube video URL and get 5 viral Instagram captions!
-
-# 6. View Motia Workbench (optional)
-# Open http://localhost:3001 to see the workflow visualization
+# Redis Configuration
+REDIS_URL=redis://localhost:6379
 ```
 
 ## 🏗️ Motia Architecture
@@ -139,18 +175,19 @@ curl http://localhost:3001/api/reelflow/status/job_abc123
 }
 ```
 
-## 🎬 Demo
+## 🎬 Live Demo
 
-```bash
-# Run interactive demo
-node demo.js
+1. **Start the application** following the Quick Start guide
+2. **Open the UI**: http://localhost:3000
+3. **Try with a sample video**: Paste any YouTube URL
+4. **Watch the magic**: Get 5 viral Instagram captions in 30-60 seconds
+5. **View the workflow**: Check http://localhost:3001 for Motia Workbench
 
-# Open dark/cyberpunk UI
-open http://localhost:3002
-
-# View Motia Workbench
-open http://localhost:3001
-```
+### Demo Features
+- 🎯 **Real-time processing** with live status updates
+- 📱 **Mobile-responsive** dark/light theme UI
+- 📊 **Job history** with localStorage persistence
+- 🔄 **Auto-polling** for seamless user experience
 
 ## 🏆 Why This Matters
 
@@ -183,4 +220,26 @@ reelflow-ui/                  # Dark/cyberpunk UI
 ## 🚀 Ready for Production
 
 ReelFlow AI demonstrates Motia's power for building production-grade AI systems that solve real-world problems.
-# reel-flow
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add some amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 🙏 Acknowledgments
+
+- **Motia Framework** - For the powerful event-driven architecture
+- **Perplexity AI** - For intelligent content analysis and generation
+- **Deepgram** - For accurate multi-language transcription
+- **Next.js** - For the modern React framework
+
+---
+
+**⭐ Star this repo if ReelFlow AI helped you create viral content!**

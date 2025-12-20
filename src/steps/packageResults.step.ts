@@ -82,6 +82,7 @@ export const config: EventConfig = {
     captions: z.array(z.string()).optional(),
 
     transcript: z.string().optional(),
+    language: z.string().optional(),
     transcriptLength: z.number().optional(),
     wordCount: z.number().optional(),
     moments: z.array(z.any()).optional(),

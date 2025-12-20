@@ -46,7 +46,10 @@ export default function RepurposePage() {
     setError('');
 
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/reelflow/submit`, {
+      // Use localhost:3001 as default API URL
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+      
+      const response = await fetch(`${apiUrl}/api/reelflow/submit`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -58,11 +61,12 @@ export default function RepurposePage() {
         }),
       });
 
-      const data = await response.json();
-
       if (!response.ok) {
-        throw new Error(data.error || 'Failed to submit video');
+        const errorData = await response.json().catch(() => ({ error: 'Network error' }));
+        throw new Error(errorData.error || `Server error: ${response.status}`);
       }
+
+      const data = await response.json();
 
       // Store job in history
       const jobHistory = JSON.parse(localStorage.getItem('reelflow_history') || '[]');
@@ -84,7 +88,9 @@ export default function RepurposePage() {
       // Redirect directly to results page
       window.location.href = `/results/${data.jobId}`;
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'An error occurred');
+      console.error('Submit error:', err);
+      const errorMessage = err instanceof Error ? err.message : 'Failed to submit video. Please check your connection and try again.';
+      setError(errorMessage);
       setIsSubmitting(false);
     }
   };

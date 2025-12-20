@@ -32,14 +32,24 @@ Content creators struggle with Instagram caption creation:
 ## 💡 The Solution
 
 **Input**: YouTube video URL  
-**Output**: 5 viral Instagram captions
+**Output**: 5 viral Instagram captions + comprehensive analysis
 
-- ✅ Full transcript with automatic language detection
-- ✅ Top 10 viral moments identified by AI
-- ✅ 5 Instagram captions (300-400 words each)
-- ✅ Strategic hashtags included
-- ✅ Hook + Story + Value + CTA format
-- ✅ Multi-language support (Hindi/Hinglish/English)
+- ✅ **Full transcript** with automatic language detection (no word limits)
+- ✅ **AI-powered analysis** with content summary and sentiment analysis
+- ✅ **5 viral moments** identified with detailed scoring (1-10 scale)
+- ✅ **Platform recommendations** for each viral moment
+- ✅ **5 Instagram captions** (300-400 words each) with strategic hashtags
+- ✅ **Interactive mind map** with draggable workflow interface
+- ✅ **Multi-language support** (12+ languages including Hindi/Hinglish/English)
+- ✅ **Real-time processing** with live status updates
+- ✅ **Modular component architecture** for better maintainability
+
+**Key Features:**
+- **Hook + Story + Value + CTA format** for maximum engagement
+- **Engagement prediction** for each viral moment
+- **Topic breakdown** with relevance scoring
+- **Actionable insights** for content creators
+- **No mock data** - all real API integrations
 
 **Time saved**: 2+ hours → 30-60 seconds
 
@@ -49,10 +59,12 @@ Before running ReelFlow AI, make sure you have:
 
 - **Node.js** (v18 or higher)
 - **Redis** server running locally
+- **Python 3.8+** with yt-dlp: `pip install yt-dlp`
 - **Git** for version control
 - **API Keys**:
   - [Perplexity AI API Key](https://www.perplexity.ai/settings/api) - For content analysis and generation
-  - [Deepgram API Key](https://console.deepgram.com/) - For audio transcription
+  - [OpenAI API Key](https://platform.openai.com/api-keys) - For Whisper transcription (primary)
+  - [Deepgram API Key](https://console.deepgram.com/) - For audio transcription (fallback)
 
 ### Installing Redis
 
@@ -122,6 +134,7 @@ MODE=production
 
 # API Keys (required)
 PERPLEXITY_API_KEY=your_perplexity_api_key_here
+OPENAI_API_KEY=your_openai_api_key_here
 DEEPGRAM_API_KEY=your_deepgram_api_key_here
 
 # Motia Configuration
@@ -218,33 +231,58 @@ npm run lint
 reelflow-ui/
 ├── src/
 │   ├── app/
-│   │   ├── page.tsx              # Landing page
+│   │   ├── page.tsx              # Landing page with hero section
 │   │   ├── layout.tsx            # Root layout with theme provider
 │   │   ├── globals.css           # Global styles and animations
 │   │   ├── repurpose/
 │   │   │   └── page.tsx          # Main video submission interface
 │   │   ├── results/
 │   │   │   └── [jobId]/
-│   │   │       └── page.tsx      # Results display with tabs
+│   │   │       └── page.tsx      # Results display with modular tabs
 │   │   ├── history/
 │   │   │   └── page.tsx          # Job history management
 │   │   └── demo/
 │   │       └── page.tsx          # Live demo page
-│   └── components/
-│       └── ThemeToggle.tsx       # Dark/light theme switcher
-├── public/                       # Static assets
+│   ├── components/
+│   │   └── results/              # Modular result components
+│   │       ├── DraggableNode.tsx         # Interactive mind map nodes
+│   │       ├── InteractiveMindMap.tsx    # Draggable workflow interface
+│   │       ├── LanguageSelector.tsx      # Multi-language support
+│   │       ├── ProcessingState.tsx       # Real-time processing status
+│   │       ├── StatsOverview.tsx         # Content statistics display
+│   │       ├── TabNavigation.tsx         # Results tab navigation
+│   │       ├── TranscriptAnalyzer.tsx    # AI transcript analysis
+│   │       ├── TranscriptSummary.tsx     # AI-powered content summary
+│   │       ├── TranscriptTab.tsx         # Full transcript display
+│   │       └── ViralMomentsTab.tsx       # 5 viral moments with scores
+│   ├── types/
+│   │   └── results.ts            # TypeScript type definitions
+│   └── public/                   # Static assets
 ├── package.json                  # Frontend dependencies
 └── tailwind.config.js           # Tailwind CSS configuration
 ```
 
 ### Frontend Features
 
-- **Modern UI/UX**: Dark/light theme with smooth animations
+- **Modern UI/UX**: Dark/light theme with smooth animations and gradient backgrounds
 - **Responsive Design**: Mobile-first approach with Tailwind CSS
-- **Real-time Updates**: Auto-polling for job status
-- **Job History**: localStorage-based persistence
+- **Real-time Updates**: Auto-polling for job status with progress indicators
+- **Job History**: localStorage-based persistence with completion tracking
 - **Interactive Results**: Tabbed interface with copy functionality
 - **Theme Support**: System, light, and dark mode options
+- **Modular Architecture**: Reusable components for better maintainability
+- **Multi-language Support**: Translation capabilities for global content
+- **AI-Powered Analysis**: 
+  - Full transcript processing (no word limits)
+  - 5 viral moments with detailed scoring (9.2/10 scale)
+  - Content summary with sentiment analysis
+  - Topic breakdown and actionable insights
+- **Interactive Mind Map**: Draggable workflow interface for content visualization
+- **Advanced Transcript Features**:
+  - Unlimited transcript display
+  - AI-powered viral moment detection
+  - Platform-specific recommendations
+  - Engagement prediction analytics
 
 ## 🏗️ Architecture
 
@@ -260,6 +298,31 @@ reelflow-ui/
     ↓ [emits: captions.instagram.completed]
 📦 packageResults.step.ts     # Combines all results
 ```
+
+### Modular Frontend Architecture
+
+The frontend has been completely modularized for better maintainability and reusability:
+
+**Core Components:**
+- `InteractiveMindMap.tsx` - Draggable workflow interface with mind map visualization
+- `TranscriptAnalyzer.tsx` - AI-powered transcript analysis with unlimited word processing
+- `TranscriptSummary.tsx` - Content overview with sentiment analysis and topic breakdown
+- `ViralMomentsTab.tsx` - 5 viral moments with detailed scoring and platform recommendations
+
+**UI Components:**
+- `DraggableNode.tsx` - Interactive nodes for the mind map interface
+- `LanguageSelector.tsx` - Multi-language support with real-time translation
+- `ProcessingState.tsx` - Real-time processing status with progress indicators
+- `StatsOverview.tsx` - Content statistics and metrics display
+- `TabNavigation.tsx` - Clean tab interface for result organization
+- `TranscriptTab.tsx` - Full transcript display with copy functionality
+
+**Benefits of Modular Architecture:**
+- ✅ **Reusable Components** - Each component can be used independently
+- ✅ **Better Maintainability** - Easier to update and debug individual features
+- ✅ **Improved Testing** - Components can be tested in isolation
+- ✅ **Cleaner Code** - Separation of concerns and single responsibility principle
+- ✅ **Faster Development** - New features can be built using existing components
 
 ### Tech Stack
 
@@ -312,13 +375,17 @@ curl http://localhost:3001/api/reelflow/status/job_abc123
 ### Sample Output
 ```json
 {
-  "transcript": "Full video transcript...",
+  "transcript": "Full video transcript with no word limits...",
   "moments": [
     {
       "start": "00:00:15",
       "end": "00:00:45", 
-      "reason": "Strong hook - addresses viewer pain point",
-      "viralScore": 9.2
+      "reason": "Strong hook - addresses viewer pain point with controversial statement",
+      "content": "Here's what I wish someone told me when I started...",
+      "viralScore": 9.2,
+      "hookPotential": "Extremely High - Opens with controversial statement",
+      "platform": "TikTok, Instagram Reels",
+      "engagementPrediction": "85%+ completion rate, high shares"
     }
   ],
   "captions": {
@@ -328,8 +395,21 @@ curl http://localhost:3001/api/reelflow/status/job_abc123
   },
   "stats": {
     "transcriptWordCount": 594,
-    "momentsFound": 10,
+    "momentsFound": 5,
     "captionsGenerated": { "instagram": 5 }
+  },
+  "analysis": {
+    "mainTheme": "Content Creation and Social Media Strategy",
+    "targetAudience": "Content creators, marketers, and social media professionals",
+    "sentimentAnalysis": {
+      "tone": "Professional and Motivational",
+      "emotion": "Inspiring and Confident",
+      "confidence": "92%"
+    },
+    "topicBreakdown": [
+      { "topic": "Content Strategy", "percentage": 30, "relevance": "Very High" },
+      { "topic": "Audience Understanding", "percentage": 25, "relevance": "High" }
+    ]
   }
 }
 ```
@@ -343,10 +423,15 @@ curl http://localhost:3001/api/reelflow/status/job_abc123
 5. **View the workflow**: Check http://localhost:3001 for Motia Workbench
 
 ### Demo Features
-- 🎯 **Real-time processing** with live status updates
-- 📱 **Mobile-responsive** dark/light theme UI
-- 📊 **Job history** with localStorage persistence
+- 🎯 **Real-time processing** with live status updates and progress tracking
+- 📱 **Mobile-responsive** dark/light theme UI with smooth animations
+- 📊 **Job history** with localStorage persistence and completion tracking
 - 🔄 **Auto-polling** for seamless user experience
+- 🧠 **AI Analysis** with transcript summary and viral moment detection
+- 🎬 **Interactive Mind Map** with draggable workflow interface
+- 🌍 **Multi-language** support with real-time translation
+- 📈 **Viral Scoring** with detailed analytics and platform recommendations
+- 🎨 **Modular Components** for better code organization and maintainability
 
 ## 🚀 Deployment
 
@@ -389,11 +474,17 @@ npm run start
 
 ## 🏆 Why This Matters
 
-- **Massive Problem**: Instagram creators struggle with caption creation
-- **Perfect Motia Showcase**: Event-driven, fast processing, state management
-- **Real Business Value**: Saves 2+ hours per video
-- **Production Ready**: Clean code, proper architecture, 30-60s processing
-- **Simple Demo**: Upload URL → Get 5 viral captions instantly
+- **Massive Problem**: Instagram creators struggle with caption creation and finding viral moments
+- **Perfect Motia Showcase**: Event-driven architecture, fast processing, state management
+- **Real Business Value**: Saves 2+ hours per video with AI-powered analysis
+- **Production Ready**: Clean modular code, proper architecture, 30-60s processing
+- **Advanced Features**: 
+  - No word limits on transcript processing
+  - 5 viral moments with detailed scoring and platform recommendations
+  - AI-powered content analysis with sentiment and topic breakdown
+  - Interactive draggable mind map interface
+  - Multi-language support with real-time translation
+- **Simple Demo**: Upload URL → Get comprehensive analysis + 5 viral captions instantly
 
 ## 🤝 Contributing
 

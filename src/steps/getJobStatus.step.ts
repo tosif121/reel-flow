@@ -54,11 +54,32 @@ export const handler: Handlers['GetJobStatus'] = async (req, { logger, state }) 
   logger.info(`Checking status for job: ${jobId}`)
   
   try {
-    // Try to get status from state first
-    let status = await state.get(`job:${jobId}:status`)
-    let results = await state.get(`job:${jobId}:results`)
+    // Try to get status from state first with proper error handling
+    let status = null
+    let results = null
+    let jobError = null
     
-    // If not in state, check file system
+    try {
+      status = await state.get(`job:${jobId}:status`)
+      results = await state.get(`job:${jobId}:results`)
+      jobError = await state.get(`job:${jobId}:error`)
+    } catch (stateError) {
+      logger.warn(`Failed to get state for job ${jobId}`, { error: stateError.message })
+    }
+    
+    logger.info(`Retrieved status from state for job ${jobId}`, { 
+      status, 
+      hasResults: !!results,
+      hasError: !!jobError
+    })
+    
+    // If we have an error, the job failed
+    if (jobError) {
+      status = 'failed'
+      logger.info(`Job ${jobId} has error, setting status to failed`, { error: jobError })
+    }
+    
+    // If not in state, check file system for completed jobs
     if (!status) {
       const { promises: fs } = await import('fs')
       const { join } = await import('path')
@@ -89,29 +110,26 @@ export const handler: Handlers['GetJobStatus'] = async (req, { logger, state }) 
       }
     }
     
-    // Get error if job failed
-    const error = await state.get(`job:${jobId}:error`)
-    
     // Calculate progress based on status
     const progressMap = {
       submitted: 10,
       transcribing: 25,
-      analyzing: 40,
-      generating: 70,
+      analyzing: 50,
+      generating: 75,
       completed: 100,
       failed: 0,
     }
     
-    const progress = progressMap[status as keyof typeof progressMap] || 0
+    const progress = progressMap[status as keyof typeof progressMap] || 10
     
     // Generate status message
     const messageMap = {
       submitted: 'Job submitted, starting transcription...',
       transcribing: 'Transcribing video audio to text...',
       analyzing: 'AI analyzing transcript for viral moments...',
-      generating: 'Generating platform-specific captions and blog post...',
+      generating: 'Generating Instagram captions...',
       completed: 'All content generated successfully!',
-      failed: `Job failed: ${error || 'Unknown error'}`,
+      failed: `Job failed: ${jobError || 'Unknown error'}`,
     }
     
     const message = messageMap[status as keyof typeof messageMap] || 'Processing...'
@@ -138,7 +156,7 @@ export const handler: Handlers['GetJobStatus'] = async (req, { logger, state }) 
         progress,
         message,
         results: results || undefined,
-        error: error || undefined,
+        error: jobError || undefined,
         estimatedTimeRemaining,
       },
     }

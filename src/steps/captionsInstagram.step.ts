@@ -39,6 +39,9 @@ export const handler: Handlers['CaptionsInstagram'] = async (input, { emit, logg
   })
   
   try {
+    // Update job status to generating
+    await state.set(`job:${jobId}:status`, 'generating', { ttl: 3600 })
+    
     // Always use real AI generation with Perplexity
     const captions = await generateInstagramCaptions(moments, title, input.transcript, language, logger)
     
@@ -152,27 +155,56 @@ ${JSON.stringify(moments.slice(0, 5), null, 2)}`
     logger.info('Instagram captions generated', { responseLength: responseText.length })
     
     try {
-      // Extract JSON from response
-      const jsonMatch = responseText.match(/\[[\s\S]*\]/)
-      const jsonString = jsonMatch ? jsonMatch[0] : responseText
-      const captions = JSON.parse(jsonString)
+      // Extract JSON from response (handle markdown code blocks)
+      let jsonString = responseText
+      
+      // Remove markdown code blocks if present
+      if (responseText.includes('```json')) {
+        const jsonMatch = responseText.match(/```json\s*([\s\S]*?)\s*```/)
+        jsonString = jsonMatch ? jsonMatch[1] : responseText
+      } else if (responseText.includes('[')) {
+        // Extract array from response
+        const jsonMatch = responseText.match(/\[[\s\S]*\]/)
+        jsonString = jsonMatch ? jsonMatch[0] : responseText
+      }
+      
+      const captions = JSON.parse(jsonString.trim())
       
       if (!Array.isArray(captions)) {
         throw new Error('Response is not an array')
       }
       
-      // Ensure all captions are strings
-      const stringCaptions = captions.map(caption => 
-        typeof caption === 'string' ? caption : 
-        typeof caption === 'object' && caption.caption ? caption.caption :
-        JSON.stringify(caption)
-      )
+      // Ensure all captions are strings and properly formatted
+      const stringCaptions = captions.map(caption => {
+        if (typeof caption === 'string') {
+          return caption.trim()
+        } else if (typeof caption === 'object' && caption.caption) {
+          return caption.caption.trim()
+        } else {
+          return JSON.stringify(caption)
+        }
+      }).filter(caption => caption.length > 50) // Filter out very short captions
       
-      logger.info('Instagram captions parsed successfully', { captionCount: stringCaptions.length })
+      logger.info('Instagram captions parsed successfully', { 
+        captionCount: stringCaptions.length,
+        avgLength: Math.round(stringCaptions.reduce((sum, cap) => sum + cap.length, 0) / stringCaptions.length)
+      })
+      
       return stringCaptions.slice(0, 5) // Ensure max 5 captions
       
     } catch (parseError) {
-      logger.error('Failed to parse Instagram captions as JSON', { response: responseText })
+      logger.error('Failed to parse Instagram captions as JSON', { 
+        response: responseText.substring(0, 500) + '...',
+        parseError: parseError.message 
+      })
+      
+      // Fallback: try to extract captions manually if JSON parsing fails
+      const lines = responseText.split('\n').filter(line => line.trim().length > 100)
+      if (lines.length >= 3) {
+        logger.info('Using fallback caption extraction', { extractedCount: lines.length })
+        return lines.slice(0, 5)
+      }
+      
       throw new Error('Invalid JSON response from Perplexity')
     }
     

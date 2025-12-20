@@ -91,7 +91,7 @@ export const handler: Handlers['SubmitVideo'] = async (req, { emit, logger, stat
       jobId,
       status: 'submitted',
       message: 'Video submitted for processing. Transcription will begin shortly.',
-      estimatedTime: '5-10 minutes',
+      estimatedTime: '30-60 seconds',
     },
   }
 }

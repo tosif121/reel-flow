@@ -1,7 +1,0 @@
-[02:47:27.726] Server  ERROR    ⨯ Error: Cannot find module 'next/dist/client/components/builtin/global-not-found'
-Require stack:
-- /Users/tosif/Desktop/reel-flow/contentrepurpose-ui/node_modules/next/dist/server/dev/on-demand-entry-handler.js
-- /Users/tosif/Desktop/reel-flow/contentrepurpose-ui/node_modules/next/dist/server/dev/hot-reloader-turbopack.js
-- /Users/tosif/Desktop/reel-flow/contentrepurpose-ui/node_modules/next/dist/server/lib/router-utils/setup-dev-bundler.js
-- /Users/tosif/Desktop/reel-flow/contentrepurpose-ui/node_modules/next/dist/server/lib/router-server.js
-- /Users/tosif/Desktop/reel-flow/contentrepurpose-ui/node_modules/next/dist/server/lib/start-server.js

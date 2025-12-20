@@ -10,39 +10,6 @@
     }
   },
   {
-    "id": "contentrepurpose-main",
-    "config": {
-      "src/steps/transcribeVideo.step.ts": {
-        "x": 350,
-        "y": 193
-      },
-      "src/steps/packageResults.step.ts": {
-        "x": 700,
-        "y": 448
-      },
-      "src/steps/getJobStatus.step.ts": {
-        "x": -299,
-        "y": 368
-      },
-      "src/steps/captionsInstagram.step.ts": {
-        "x": 356,
-        "y": 520
-      },
-      "src/steps/analyzeMoments.step.ts": {
-        "x": 656,
-        "y": 222
-      },
-      "src/flows/contentrepurpose-main.step.ts": {
-        "x": 0,
-        "y": 604
-      },
-      "src/steps/submitVideo.step.ts": {
-        "x": 0,
-        "y": 0
-      }
-    }
-  },
-  {
     "id": "reelflow-main",
     "config": {
       "src/steps/transcribeVideo.step.ts": {

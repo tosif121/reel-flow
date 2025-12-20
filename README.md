@@ -6,41 +6,20 @@ ReelFlow AI uses Motia's event-driven architecture to orchestrate AI services, t
 
 **🔗 Repository**: https://github.com/tosif121/reel-flow.git
 
-## 🚀 Quick Start
+## 📋 Table of Contents
 
-```bash
-# 1. Clone the repository
-git clone https://github.com/tosif121/reel-flow.git
-cd reel-flow
+- [🎯 The Problem](#-the-problem)
+- [💡 The Solution](#-the-solution)
+- [🔧 Prerequisites](#-prerequisites)
+- [🚀 Quick Start](#-quick-start)
+- [⚙️ Backend Setup (Motia)](#️-backend-setup-motia)
+- [🎨 Frontend Setup (Next.js)](#-frontend-setup-nextjs)
+- [🏗️ Architecture](#️-architecture)
+- [📊 API Documentation](#-api-documentation)
+- [🎬 Live Demo](#-live-demo)
+- [🚀 Deployment](#-deployment)
 
-# 2. Install backend dependencies
-npm install
-
-# 3. Set up environment variables
-cp .env.example .env.local
-# Edit .env.local and add your API keys:
-# - Get Perplexity API key: https://www.perplexity.ai/settings/api
-# - Get Deepgram API key: https://console.deepgram.com/
-
-# 4. Start Motia backend (Terminal 1)
-npm run dev
-# Backend runs on http://localhost:3001
-
-# 5. Install and start UI (Terminal 2)
-cd reelflow-ui
-npm install
-npm run dev
-# UI runs on http://localhost:3000
-
-# 6. Test the system
-# Open http://localhost:3000 in your browser
-# Submit a YouTube video URL and get 5 viral Instagram captions!
-
-# 7. View Motia Workbench (optional)
-# Open http://localhost:3001 to see the workflow visualization
-```
-
-## � TMhe Problem
+## 🎯 The Problem
 
 Content creators struggle with Instagram caption creation:
 - Spend 2+ hours writing captions for each video
@@ -70,13 +49,72 @@ Before running ReelFlow AI, make sure you have:
 
 - **Node.js** (v18 or higher)
 - **Redis** server running locally
+- **Git** for version control
 - **API Keys**:
-  - [Perplexity AI API Key](https://www.perplexity.ai/settings/api)
-  - [Deepgram API Key](https://console.deepgram.com/)
+  - [Perplexity AI API Key](https://www.perplexity.ai/settings/api) - For content analysis and generation
+  - [Deepgram API Key](https://console.deepgram.com/) - For audio transcription
 
-## 📋 Environment Setup
+### Installing Redis
 
-Create a `.env.local` file in the root directory with your API keys:
+**macOS (using Homebrew):**
+```bash
+brew install redis
+brew services start redis
+```
+
+**Ubuntu/Debian:**
+```bash
+sudo apt update
+sudo apt install redis-server
+sudo systemctl start redis-server
+```
+
+**Windows:**
+```bash
+# Using WSL2 or Docker
+docker run -d -p 6379:6379 redis:alpine
+```
+
+## � Quick Start
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/tosif121/reel-flow.git
+cd reel-flow
+
+# 2. Install backend dependencies
+npm install
+
+# 3. Set up environment variables
+cp .env.example .env.local
+# Edit .env.local and add your API keys (see Environment Setup below)
+
+# 4. Start Redis (if not already running)
+redis-server
+
+# 5. Start Motia backend (Terminal 1)
+npm run dev
+# Backend runs on http://localhost:3001
+
+# 6. Install and start UI (Terminal 2)
+cd reelflow-ui
+npm install
+npm run dev
+# UI runs on http://localhost:3000
+
+# 7. Test the system
+# Open http://localhost:3000 in your browser
+# Submit a YouTube video URL and get 5 viral Instagram captions!
+
+# 8. View Motia Workbench (optional)
+# Open http://localhost:3001 to see the workflow visualization
+```
+
+## ⚙️ Backend Setup (Motia)
+
+### Environment Configuration
+
+Create a `.env.local` file in the **root directory** with your API keys:
 
 ```bash
 # ReelFlow AI Environment Variables
@@ -94,7 +132,121 @@ MOTIA_ENV=development
 REDIS_URL=redis://localhost:6379
 ```
 
-## 🏗️ Motia Architecture
+### Backend Commands
+
+```bash
+# Install dependencies
+npm install
+
+# Start development server
+npm run dev
+
+# Generate TypeScript types
+npm run generate-types
+
+# Build for production
+npm run build
+
+# Start production server
+npm run start
+
+# Clean build artifacts
+npm run clean
+```
+
+### Backend Structure
+
+```
+src/
+├── flows/
+│   └── reelflow-main.step.ts     # Main workflow orchestration
+├── steps/
+│   ├── submitVideo.step.ts       # API endpoint for video submission
+│   ├── getJobStatus.step.ts      # API endpoint for status checking
+│   ├── transcribeVideo.step.ts   # Deepgram transcription service
+│   ├── analyzeMoments.step.ts    # AI moment analysis
+│   ├── captionsInstagram.step.ts # Instagram caption generation
+│   └── packageResults.step.ts    # Final result packaging
+└── types.d.ts                    # TypeScript type definitions
+```
+
+### Backend Features
+
+- **Event-Driven Architecture**: Each step emits/subscribes to events
+- **State Management**: Redis-based coordination with 1-hour TTL
+- **Type Safety**: Full Zod schemas and TypeScript throughout
+- **Error Handling**: Graceful failures with retry mechanisms
+- **Real-time Processing**: 30-60 second complete workflows
+- **API Integration**: Perplexity AI + Deepgram services
+
+## 🎨 Frontend Setup (Next.js)
+
+### Frontend Environment
+
+The frontend uses the same `.env.local` file but also needs:
+
+```bash
+# Frontend-specific variables (add to .env.local)
+NEXT_PUBLIC_API_URL=http://localhost:3001
+```
+
+### Frontend Commands
+
+```bash
+# Navigate to frontend directory
+cd reelflow-ui
+
+# Install dependencies
+npm install
+
+# Start development server
+npm run dev
+
+# Build for production
+npm run build
+
+# Start production server
+npm run start
+
+# Lint code
+npm run lint
+```
+
+### Frontend Structure
+
+```
+reelflow-ui/
+├── src/
+│   ├── app/
+│   │   ├── page.tsx              # Landing page
+│   │   ├── layout.tsx            # Root layout with theme provider
+│   │   ├── globals.css           # Global styles and animations
+│   │   ├── repurpose/
+│   │   │   └── page.tsx          # Main video submission interface
+│   │   ├── results/
+│   │   │   └── [jobId]/
+│   │   │       └── page.tsx      # Results display with tabs
+│   │   ├── history/
+│   │   │   └── page.tsx          # Job history management
+│   │   └── demo/
+│   │       └── page.tsx          # Live demo page
+│   └── components/
+│       └── ThemeToggle.tsx       # Dark/light theme switcher
+├── public/                       # Static assets
+├── package.json                  # Frontend dependencies
+└── tailwind.config.js           # Tailwind CSS configuration
+```
+
+### Frontend Features
+
+- **Modern UI/UX**: Dark/light theme with smooth animations
+- **Responsive Design**: Mobile-first approach with Tailwind CSS
+- **Real-time Updates**: Auto-polling for job status
+- **Job History**: localStorage-based persistence
+- **Interactive Results**: Tabbed interface with copy functionality
+- **Theme Support**: System, light, and dark mode options
+
+## 🏗️ Architecture
 
 ### Event-Driven Workflow
 ```
@@ -109,6 +261,23 @@ REDIS_URL=redis://localhost:6379
 📦 packageResults.step.ts     # Combines all results
 ```
 
+### Tech Stack
+
+**Backend (Motia Framework):**
+- **Motia** - Event-driven backend framework
+- **TypeScript** - Type-safe development  
+- **Zod** - Schema validation
+- **Redis** - State management and job queuing
+- **Perplexity.ai** - Content analysis and generation
+- **Deepgram** - Multi-language audio transcription
+
+**Frontend (Next.js):**
+- **Next.js 15** - React framework with App Router
+- **TypeScript** - Type-safe frontend development
+- **Tailwind CSS** - Utility-first CSS framework
+- **Lucide React** - Beautiful icon library
+- **next-themes** - Theme management
+
 ### Motia Features Showcased
 - ✅ **Real API Integration**: No mock data - uses Deepgram + Perplexity AI
 - ✅ **Fast Processing**: Complete workflow in 30-60 seconds
@@ -118,17 +287,7 @@ REDIS_URL=redis://localhost:6379
 - ✅ **State Management**: Redis coordination with 1-hour TTL
 - ✅ **Type Safety**: Full Zod schemas, TypeScript throughout
 
-### Tech Stack
-- **Motia** - Event-driven backend framework
-- **TypeScript** - Type-safe development  
-- **Zod** - Schema validation
-- **Redis** - State management
-- **Perplexity.ai** - Content analysis and generation
-- **Deepgram** - Multi-language audio transcription with auto-detection
-- **Next.js 15** - Modern React UI
-- **Tailwind CSS** - Responsive styling
-
-## 📊 API Usage
+## 📊 API Documentation
 
 ### Submit Video for Processing
 ```bash
@@ -189,6 +348,45 @@ curl http://localhost:3001/api/reelflow/status/job_abc123
 - 📊 **Job history** with localStorage persistence
 - 🔄 **Auto-polling** for seamless user experience
 
+## 🚀 Deployment
+
+### Backend Deployment
+
+**Environment Variables for Production:**
+```bash
+MODE=production
+PERPLEXITY_API_KEY=your_production_key
+DEEPGRAM_API_KEY=your_production_key
+MOTIA_PORT=3001
+REDIS_URL=your_redis_url
+```
+
+**Build and Deploy:**
+```bash
+npm run build
+npm run start
+```
+
+### Frontend Deployment
+
+**Environment Variables for Production:**
+```bash
+NEXT_PUBLIC_API_URL=https://your-backend-domain.com
+```
+
+**Build and Deploy:**
+```bash
+cd reelflow-ui
+npm run build
+npm run start
+```
+
+### Recommended Hosting
+
+- **Backend**: Railway, Render, or DigitalOcean
+- **Frontend**: Vercel, Netlify, or Railway
+- **Redis**: Redis Cloud, Railway Redis, or self-hosted
+
 ## 🏆 Why This Matters
 
 - **Massive Problem**: Instagram creators struggle with caption creation
@@ -196,30 +394,6 @@ curl http://localhost:3001/api/reelflow/status/job_abc123
 - **Real Business Value**: Saves 2+ hours per video
 - **Production Ready**: Clean code, proper architecture, 30-60s processing
 - **Simple Demo**: Upload URL → Get 5 viral captions instantly
-
-## 📁 Project Structure
-
-```
-src/steps/
-├── submitVideo.step.ts        # API endpoint
-├── transcribeVideo.job.ts     # Background job  
-├── analyzeMoments.step.ts     # AI analysis
-├── captionsTikTok.step.ts     # Parallel AI agent
-├── captionsInstagram.step.ts  # Parallel AI agent
-├── captionsYouTube.step.ts    # Parallel AI agent
-├── blogPost.step.ts           # Parallel AI agent
-├── packageResults.step.ts     # Final orchestration
-└── getJobStatus.step.ts       # Status API
-
-reelflow-ui/                  # Dark/cyberpunk UI
-├── src/app/page.tsx          # Landing page
-├── src/app/repurpose/        # Main interface
-└── src/app/demo/             # Live demo
-```
-
-## 🚀 Ready for Production
-
-ReelFlow AI demonstrates Motia's power for building production-grade AI systems that solve real-world problems.
 
 ## 🤝 Contributing
 

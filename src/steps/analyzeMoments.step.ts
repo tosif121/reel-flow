@@ -17,6 +17,7 @@ export const config: EventConfig = {
     videoUrl: z.string(),
     title: z.string(),
     transcript: z.string(),
+    language: z.string(),
     transcriptLength: z.number(),
     wordCount: z.number(),
     completedAt: z.string(),
@@ -25,19 +26,20 @@ export const config: EventConfig = {
 }
 
 export const handler: Handlers['AnalyzeMoments'] = async (input, { emit, logger, state }) => {
-  const { jobId, videoId, transcript, title } = input
+  const { jobId, videoId, transcript, title, language } = input
   
   logger.info(`Analyzing moments for video: ${videoId}`, { 
     jobId, 
     transcriptLength: transcript.length,
+    detectedLanguage: language
   })
   
   try {
     // Update job status
     await state.set(`job:${jobId}:status`, 'analyzing', { ttl: 3600 })
     
-    // Always use real AI analysis - no mock data
-    const moments = await analyzeWithPerplexity(transcript, title, logger)
+    // Always use real AI analysis with Perplexity
+    const moments = await analyzeWithPerplexity(transcript, title, language, logger)
     
     logger.info(`Found ${moments.length} viral moments for video: ${videoId}`, { 
       jobId,
@@ -67,6 +69,7 @@ export const handler: Handlers['AnalyzeMoments'] = async (input, { emit, logger,
         title,
         moments,
         transcript,
+        language,
         platforms: ['instagram'],
       },
     })
@@ -82,19 +85,37 @@ export const handler: Handlers['AnalyzeMoments'] = async (input, { emit, logger,
 }
 
 /**
- * Real AI moment analysis using Perplexity.ai
+ * Real AI moment analysis using Perplexity.ai with language awareness
  */
-async function analyzeWithPerplexity(transcript: string, title: string, logger: any) {
+async function analyzeWithPerplexity(transcript: string, title: string, language: string, logger: any) {
   const axios = await import('axios')
   
   if (!process.env.PERPLEXITY_API_KEY) {
     throw new Error('PERPLEXITY_API_KEY environment variable is required')
   }
   
+  // Map language codes to language names for better prompting
+  const languageMap: { [key: string]: string } = {
+    'en': 'English',
+    'hi': 'Hindi',
+    'hi-en': 'Hinglish (Hindi-English mix)',
+    'es': 'Spanish',
+    'fr': 'French',
+    'de': 'German',
+    'pt': 'Portuguese',
+    'ar': 'Arabic',
+    'zh': 'Chinese',
+    'ja': 'Japanese',
+    'ko': 'Korean'
+  }
+  
+  const detectedLanguageName = languageMap[language] || language || 'English'
+  
   try {
     logger.info('Starting Perplexity moment analysis', { 
       transcriptLength: transcript.length,
-      title 
+      title,
+      detectedLanguage: detectedLanguageName
     })
     
     const response = await axios.default.post('https://api.perplexity.ai/chat/completions', {
@@ -104,23 +125,28 @@ async function analyzeWithPerplexity(transcript: string, title: string, logger: 
           role: 'system',
           content: `You are an expert at identifying viral moments in video content. Analyze video transcripts and find the top 10 most engaging, shareable moments.
 
+The transcript is in ${detectedLanguageName}. Your analysis should respect the original language and cultural context.
+
 Return ONLY a valid JSON array with this exact structure:
 [
   {
     "start": "MM:SS",
     "end": "MM:SS", 
-    "reason": "Brief explanation",
-    "content": "Exact quote or summary",
+    "reason": "Brief explanation in English",
+    "content": "Exact quote or summary in the original language (${detectedLanguageName})",
     "viralScore": 8.5
   }
 ]
 
-Focus on moments with strong hooks, actionable insights, controversial takes, or emotional impact.`
+Focus on moments with strong hooks, actionable insights, controversial takes, or emotional impact that resonate with ${detectedLanguageName}-speaking audiences.`
         },
         {
           role: 'user',
-          content: `Analyze this transcript for "${title}" and return the top 10 viral moments as JSON:
+          content: `Analyze this ${detectedLanguageName} transcript for "${title}" and return the top 10 viral moments as JSON.
 
+Keep the original language and cultural context. The content should be in ${detectedLanguageName}, but explanations can be in English.
+
+Transcript:
 ${transcript.substring(0, 8000)}` // Limit transcript length to avoid token limits
         }
       ],
@@ -160,7 +186,7 @@ ${transcript.substring(0, 8000)}` // Limit transcript length to avoid token limi
   } catch (error) {
     logger.error('Perplexity moment analysis failed', { error: error.message })
     
-    // No fallback - fail fast with clear error message
+    // Fail fast with clear error message
     throw new Error(`Moment analysis failed: ${error.message}. Please check your Perplexity API key.`)
   }
 }

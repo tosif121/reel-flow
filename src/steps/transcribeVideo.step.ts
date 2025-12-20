@@ -31,20 +31,23 @@ export const handler: Handlers['TranscribeVideo'] = async (input, { emit, logger
     // Store job status in state for progress tracking
     await state.set(`job:${jobId}:status`, 'transcribing', { ttl: 3600 })
     
-    // Always use real transcription - no mock data
-    const transcript = await transcribeWithDeepgram(videoUrl, title, logger)
+    // Always use real transcription with Deepgram API
+    const { transcript, language } = await transcribeWithDeepgram(videoUrl, title, logger)
     
     logger.info(`Transcription completed for video: ${videoId}`, { 
       jobId, 
       transcriptLength: transcript.length,
       wordCount: transcript.split(' ').length,
+      detectedLanguage: language,
     })
     
-    // Store transcript in state for downstream steps
+    // Store transcript and language in state for downstream steps
     await state.set(`job:${jobId}:transcript`, transcript, { ttl: 3600 })
-    logger.info(`Stored transcript in state for job ${jobId}`, { 
+    await state.set(`job:${jobId}:language`, language, { ttl: 3600 })
+    logger.info(`Stored transcript and language in state for job ${jobId}`, { 
       key: `job:${jobId}:transcript`,
-      transcriptLength: transcript.length 
+      transcriptLength: transcript.length,
+      detectedLanguage: language
     })
     
     // Emit completion event to trigger AI analysis
@@ -56,6 +59,7 @@ export const handler: Handlers['TranscribeVideo'] = async (input, { emit, logger
         videoUrl,
         title,
         transcript,
+        language,
         transcriptLength: transcript.length,
         wordCount: transcript.split(' ').length,
         completedAt: new Date().toISOString(),
@@ -87,7 +91,7 @@ export const handler: Handlers['TranscribeVideo'] = async (input, { emit, logger
  * Real transcription using Deepgram API with automatic language detection
  * Supports Hindi, English, Hinglish and other languages
  */
-async function transcribeWithDeepgram(videoUrl: string, title: string, logger: any): Promise<string> {
+async function transcribeWithDeepgram(videoUrl: string, title: string, logger: any): Promise<{transcript: string, language: string}> {
   try {
     logger.info('Starting Deepgram transcription with automatic language detection', { videoUrl })
     
@@ -99,7 +103,7 @@ async function transcribeWithDeepgram(videoUrl: string, title: string, logger: a
     
     // Use Deepgram's URL-based transcription with language detection
     // detect_language=true automatically detects the language
-    // model=nova-2-general is faster than nova-2 for general content
+    // model=nova-2-general supports multiple languages including Hindi, English, Hinglish
     // smart_format=true adds punctuation and formatting
     // tier=nova for faster processing
     const response = await axios.default.post(
@@ -125,7 +129,7 @@ async function transcribeWithDeepgram(videoUrl: string, title: string, logger: a
     
     // Extract transcript text and detected language
     const transcript = result.results.channels[0].alternatives[0].transcript
-    const detectedLanguage = result.results?.channels?.[0]?.detected_language || 'unknown'
+    const detectedLanguage = result.results?.channels?.[0]?.detected_language || 'en'
     
     if (!transcript || transcript.trim().length === 0) {
       logger.error('Empty transcript received from Deepgram')
@@ -139,7 +143,7 @@ async function transcribeWithDeepgram(videoUrl: string, title: string, logger: a
       confidence: result.results.channels[0].alternatives[0].confidence || 'unknown'
     })
     
-    return transcript
+    return { transcript, language: detectedLanguage }
     
   } catch (error) {
     logger.error('Deepgram transcription failed', { 
@@ -147,13 +151,7 @@ async function transcribeWithDeepgram(videoUrl: string, title: string, logger: a
       videoUrl 
     })
     
-    // For development/testing: if API fails, use a mock transcript
-    if (process.env.MOTIA_ENV === 'development' && (error.message.includes('401') || error.message.includes('DEEPGRAM_API_KEY'))) {
-      logger.warn('Using mock transcript for development due to API key issue')
-      return `This is a mock transcript for development testing. The video discusses content creation strategies, viral moments, and Instagram growth tips. Key points include: consistency is crucial for building an audience, engaging hooks are essential for viral content, storytelling creates emotional connection with viewers, and strategic hashtags increase discoverability. The speaker emphasizes the importance of understanding your target audience and creating content that provides genuine value while maintaining authenticity.`
-    }
-    
-    // Production: fail fast with clear error message
+    // Fail fast with clear error message
     throw new Error(`Transcription failed: ${error.message}. Please check your Deepgram API key and video URL.`)
   }
 }

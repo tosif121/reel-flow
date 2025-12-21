@@ -124,7 +124,8 @@ export default function ResultsPage() {
     } catch (error) {
       console.error('Translation failed:', error);
       // Show user-friendly error
-      alert(`Translation failed: ${error.message}. Please try again.`);
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+      alert(`Translation failed: ${errorMessage}. Please try again.`);
     } finally {
       setTranslating(false);
     }

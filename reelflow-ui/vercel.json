@@ -1,18 +1,5 @@
 {
-  "name": "reelflow-ai-frontend",
-  "version": 2,
-  "builds": [
-    {
-      "src": "package.json",
-      "use": "@vercel/next"
-    }
-  ],
   "env": {
     "NEXT_PUBLIC_API_URL": "https://xg08n8-kec06f.osif-s7qgcdsdrx.motia.cloud"
-  },
-  "functions": {
-    "app/**/*.js": {
-      "maxDuration": 30
-    }
   }
 }

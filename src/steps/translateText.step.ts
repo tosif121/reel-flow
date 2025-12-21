@@ -1,5 +1,5 @@
 // API Step: Translate text to different languages
-// Uses Gemini for translation with context awareness
+// Uses Perplexity AI for fast and accurate translation
 
 import type { ApiRouteConfig, Handlers } from 'motia'
 import { z } from 'zod'
@@ -10,7 +10,7 @@ export const config: ApiRouteConfig = {
   method: 'POST',
   path: '/api/reelflow/translate',
   emits: [],
-  description: 'Translate text to different languages',
+  description: 'Translate text to different languages using Perplexity AI',
   responseSchema: {
     200: z.object({
       originalText: z.string(),
@@ -29,64 +29,72 @@ export const config: ApiRouteConfig = {
 export const handler: Handlers['TranslateText'] = async (req, { logger }) => {
   const { text, targetLanguage, sourceLanguage } = req.body
   
-  logger.info(`Translating text to ${targetLanguage}`, { 
+  logger.info(`🌐 Fast translation to ${targetLanguage}`, { 
     textLength: text.length,
     sourceLanguage,
     targetLanguage
   })
   
   try {
-    if (!process.env.GEMINI_API_KEY) {
+    if (!process.env.PERPLEXITY_API_KEY) {
       return {
         status: 400,
         body: {
           error: 'Configuration error',
-          message: 'Translation service not available',
+          message: 'Translation service not available - PERPLEXITY_API_KEY missing',
         },
       }
     }
-    
-    const axios = await import('axios')
-    
-    const response = await axios.default.post(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${process.env.GEMINI_API_KEY}`,
-      {
-        contents: [{
-          parts: [{
-            text: `Translate the following text to ${targetLanguage}. Maintain the original meaning, tone, and any timestamps in brackets [00:00]. Keep the translation natural and culturally appropriate.
 
-${sourceLanguage ? `Source language: ${sourceLanguage}` : ''}
-Target language: ${targetLanguage}
+    // Optimized prompt for fast, accurate translation
+    const prompt = `Translate this text to ${targetLanguage}. Keep it natural and preserve any formatting:
 
-Text to translate:
-${text}
+${text}`
 
-Return only the translated text, preserving any timestamps and formatting.`
-          }]
-        }],
-        generationConfig: {
-          temperature: 0.3,
-          maxOutputTokens: 1000
-        }
+    const startTime = Date.now()
+
+    const apiRes = await fetch('https://api.perplexity.ai/chat/completions', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${process.env.PERPLEXITY_API_KEY}`,
+        'Content-Type': 'application/json',
       },
-      {
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        timeout: 30000
-      }
-    )
-    
-    const translatedText = response.data.candidates[0].content.parts[0].text.trim()
-    
-    if (!translatedText || translatedText.length < 10) {
-      throw new Error('Translation failed or too short')
+      body: JSON.stringify({
+        model: 'sonar-pro',
+        messages: [
+          {
+            role: 'system',
+            content: 'You are a professional translator. Translate accurately while preserving meaning and tone. Return only the translated text, no explanations.',
+          },
+          { 
+            role: 'user', 
+            content: prompt 
+          },
+        ],
+        max_tokens: Math.min(4000, Math.max(500, text.length * 3)), // Remove artificial limits
+        temperature: 0.1,
+      }),
+    });
+
+    if (!apiRes.ok) {
+      const errorText = await apiRes.text()
+      logger.error('Perplexity API error', { status: apiRes.status, error: errorText })
+      throw new Error(`Perplexity API error: ${apiRes.status}`)
     }
+
+    const response = await apiRes.json()
+    const translatedText = response.choices?.[0]?.message?.content?.trim()
+    if (!translatedText || translatedText.length < 3) {
+      throw new Error('Translation failed - empty or too short response')
+    }
+
+    const apiTime = ((Date.now() - startTime) / 1000).toFixed(2)
     
-    logger.info('Translation completed successfully', { 
+    logger.info('✅ Translation completed successfully', { 
       originalLength: text.length,
       translatedLength: translatedText.length,
-      targetLanguage
+      targetLanguage,
+      apiTimeSeconds: apiTime
     })
     
     return {
@@ -100,13 +108,17 @@ Return only the translated text, preserving any timestamps and formatting.`
     }
     
   } catch (error) {
-    logger.error('Translation failed', { error: error.message })
+    logger.error('❌ Translation failed', { 
+      error: error.message,
+      targetLanguage,
+      textLength: text.length 
+    })
     
     return {
       status: 500,
       body: {
         error: 'Translation failed',
-        message: 'Unable to translate text. Please try again.',
+        message: `Unable to translate to ${targetLanguage}. Please try again.`,
       },
     }
   }

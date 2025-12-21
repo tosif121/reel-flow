@@ -173,7 +173,7 @@ export default function DemoPage() {
 
         {/* Header */}
         <header className="relative pt-24 pb-8 px-6">
-          <div className="max-w-6xl mx-auto">
+          <div className="container mx-auto">
             <Link
               href="/"
               className={`flex items-center gap-2 mb-6 transition-colors duration-300 ${

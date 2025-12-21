@@ -146,12 +146,12 @@ Focus on moments with strong hooks, actionable insights, controversial takes, or
 
 Keep the original language and cultural context. The content should be in ${detectedLanguageName}, but explanations can be in English.
 
-Transcript:
-${transcript.substring(0, 8000)}` // Limit transcript length to avoid token limits
+FULL TRANSCRIPT:
+${transcript}` // USE FULL TRANSCRIPT - NO TRUNCATION
         }
       ],
       temperature: 0.3,
-      max_tokens: 800
+      max_tokens: 2000 // Increased for full transcript analysis
     }, {
       headers: {
         'Authorization': `Bearer ${process.env.PERPLEXITY_API_KEY}`,
@@ -183,10 +183,13 @@ ${transcript.substring(0, 8000)}` // Limit transcript length to avoid token limi
       
       const moments = JSON.parse(jsonString.trim())
       
-      // Validate and clean the response
-      const validMoments = moments.filter((moment: any) => 
+      // Validate and clean the response - ADD DUPLICATE PREVENTION
+      let validMoments = moments.filter((moment: any) => 
         moment.start && moment.reason && moment.content && moment.viralScore
       ).slice(0, 10) // Ensure max 10 moments
+      
+      // Remove duplicates based on start time and content similarity
+      validMoments = removeDuplicateMoments(validMoments, logger)
       
       // If no valid moments, create fallback moments
       if (validMoments.length === 0) {
@@ -258,4 +261,100 @@ ${transcript.substring(0, 8000)}` // Limit transcript length to avoid token limi
     // Fail fast with clear error message
     throw new Error(`Moment analysis failed: ${error.message}. Please check your Perplexity API key.`)
   }
+}
+
+/**
+ * Remove duplicate moments based on time overlap and content similarity
+ */
+function removeDuplicateMoments(moments: any[], logger: any): any[] {
+  if (moments.length <= 1) return moments
+  
+  const uniqueMoments = []
+  const usedTimeRanges = []
+  
+  // Sort by viral score (highest first) to keep best moments
+  const sortedMoments = moments.sort((a, b) => (b.viralScore || 0) - (a.viralScore || 0))
+  
+  for (const moment of sortedMoments) {
+    let isDuplicate = false
+    
+    // Parse start time to seconds for comparison
+    const startSeconds = timeToSeconds(moment.start)
+    const endSeconds = timeToSeconds(moment.end || moment.start)
+    
+    // Check for time overlap with existing moments
+    for (const usedRange of usedTimeRanges) {
+      const overlapStart = Math.max(startSeconds, usedRange.start)
+      const overlapEnd = Math.min(endSeconds, usedRange.end)
+      const overlapDuration = Math.max(0, overlapEnd - overlapStart)
+      
+      // If more than 50% overlap, consider it duplicate
+      const momentDuration = endSeconds - startSeconds
+      const overlapPercentage = momentDuration > 0 ? overlapDuration / momentDuration : 0
+      
+      if (overlapPercentage > 0.5) {
+        isDuplicate = true
+        break
+      }
+    }
+    
+    // Check for content similarity (simple word overlap check)
+    if (!isDuplicate) {
+      for (const existingMoment of uniqueMoments) {
+        if (isContentSimilar(moment.content, existingMoment.content)) {
+          isDuplicate = true
+          break
+        }
+      }
+    }
+    
+    if (!isDuplicate) {
+      uniqueMoments.push(moment)
+      usedTimeRanges.push({
+        start: startSeconds,
+        end: endSeconds
+      })
+    }
+  }
+  
+  logger.info('Duplicate removal completed', { 
+    originalCount: moments.length,
+    uniqueCount: uniqueMoments.length,
+    duplicatesRemoved: moments.length - uniqueMoments.length
+  })
+  
+  return uniqueMoments
+}
+
+/**
+ * Convert time string (MM:SS) to seconds
+ */
+function timeToSeconds(timeStr: string): number {
+  if (!timeStr || typeof timeStr !== 'string') return 0
+  
+  const parts = timeStr.split(':')
+  if (parts.length === 2) {
+    const minutes = parseInt(parts[0]) || 0
+    const seconds = parseInt(parts[1]) || 0
+    return minutes * 60 + seconds
+  }
+  return 0
+}
+
+/**
+ * Check if two content strings are similar (simple word overlap)
+ */
+function isContentSimilar(content1: string, content2: string): boolean {
+  if (!content1 || !content2) return false
+  
+  const words1 = content1.toLowerCase().split(/\s+/).filter(w => w.length > 3)
+  const words2 = content2.toLowerCase().split(/\s+/).filter(w => w.length > 3)
+  
+  if (words1.length === 0 || words2.length === 0) return false
+  
+  const commonWords = words1.filter(word => words2.includes(word))
+  const similarity = commonWords.length / Math.min(words1.length, words2.length)
+  
+  // If more than 60% of words are common, consider similar
+  return similarity > 0.6
 }

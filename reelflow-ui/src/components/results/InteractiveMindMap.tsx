@@ -1,5 +1,6 @@
 'use client';
 
+import { Zap, FileText, Smartphone, Globe, Target, BarChart3, Play, Lightbulb } from 'lucide-react';
 import DraggableNode from './DraggableNode';
 
 interface JobResults {
@@ -49,57 +50,59 @@ const InteractiveMindMap: React.FC<InteractiveMindMapProps> = ({
         isDark ? 'bg-white/5 border-white/10' : 'bg-white/80 border-gray-200 shadow-xl'
       }`}
     >
-      <div className="flex items-center gap-2 mb-6">
+      <div className="flex items-center gap-3 mb-6">
         <div
-          className={`w-8 h-8 rounded-lg flex items-center justify-center ${
-            isDark ? 'bg-blue-500/10' : 'bg-blue-100'
+          className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+            isDark ? 'bg-purple-500/20' : 'bg-purple-100'
           }`}
         >
-          <svg className="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M13 10V3L4 14h7v7l9-11h-7z"
-            />
-          </svg>
+          <Play className="w-6 h-6 text-purple-500" />
         </div>
-        <h3 className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
-          Interactive Content Workflow
-        </h3>
-        <span className={`text-sm px-3 py-1 rounded-full ${isDark ? 'bg-green-500/20 text-green-300' : 'bg-green-100 text-green-700'}`}>
+        <div>
+          <h3 className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            Content Creation Workflow
+          </h3>
+          <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+            Interactive workflow map - drag nodes to customize your content strategy
+          </p>
+        </div>
+        <span className={`ml-auto text-sm px-4 py-2 rounded-full flex items-center gap-2 ${isDark ? 'bg-green-500/20 text-green-300' : 'bg-green-100 text-green-700'}`}>
+          <Lightbulb className="w-4 h-4" />
           Drag to rearrange
         </span>
       </div>
 
       {/* Draggable Mind Map */}
-      <div className="relative overflow-hidden rounded-2xl" style={{ minHeight: '500px' }}>
-        <div className={`absolute inset-0 ${isDark ? 'bg-gray-900/50' : 'bg-gray-100'} rounded-2xl`}>
+      <div className="relative rounded-2xl" style={{ minHeight: '500px', overflow: 'visible' }}>
+        <div className={`absolute inset-0 ${isDark ? 'bg-gray-900/50' : 'bg-gray-100'} rounded-2xl`} style={{ overflow: 'visible' }}>
           
-          {/* Central Topic - Fixed */}
+          {/* Central Hub - Video Content */}
           <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-10">
             <div
               className={`px-8 py-6 rounded-2xl border-4 border-purple-500 ${
                 isDark ? 'bg-purple-900/50 text-white shadow-2xl' : 'bg-purple-100 text-purple-900 shadow-xl'
               } font-bold text-center max-w-xs cursor-pointer hover:scale-105 transition-transform duration-300`}
             >
-              <div className="text-lg">📹 Video Content</div>
-              <div className="text-sm font-normal mt-2">{data.stats?.transcriptWordCount || 0} words analyzed</div>
-              <div className="text-xs mt-1 opacity-75">Core Hub</div>
+              <div className="flex items-center justify-center gap-2 text-lg mb-2">
+                <Play className="w-5 h-5" />
+                Video Content
+              </div>
+              <div className="text-sm font-normal">{data.stats?.transcriptWordCount || 0} words analyzed</div>
+              <div className="text-xs mt-1 opacity-75">Content Hub</div>
             </div>
           </div>
 
-          {/* Draggable Nodes */}
+          {/* Workflow Nodes */}
           <DraggableNode
             initialPosition={{ x: 50, y: 80 }}
             isDark={isDark}
             color="pink"
-            title="🔥 Viral Moments"
-            subtitle={`${data.moments?.length || 0} moments found`}
+            title="Viral Moments"
+            subtitle={`${data.moments?.length || 0} moments identified`}
             details={[
-              `• Peak score: ${maxViralScore}`,
-              `• Avg engagement: ${avgViralScore}`,
-              '• Hook potential: High'
+              `Peak score: ${maxViralScore}/10`,
+              `Avg engagement: ${avgViralScore}/10`,
+              'Hook potential: High'
             ]}
           />
 
@@ -107,12 +110,12 @@ const InteractiveMindMap: React.FC<InteractiveMindMapProps> = ({
             initialPosition={{ x: 600, y: 80 }}
             isDark={isDark}
             color="blue"
-            title="📋 Content Structure"
+            title="Content Structure"
             subtitle="Organized framework"
             details={[
-              '• Opening Hook (0:00-0:15)',
-              '• Key Insights (0:15-2:00)',
-              '• Call to Action (2:00+)'
+              'Opening Hook (0:00-0:15)',
+              'Key Insights (0:15-2:00)',
+              'Call to Action (2:00+)'
             ]}
           />
 
@@ -120,12 +123,12 @@ const InteractiveMindMap: React.FC<InteractiveMindMapProps> = ({
             initialPosition={{ x: 50, y: 350 }}
             isDark={isDark}
             color="green"
-            title="📱 Social Content"
+            title="Social Content"
             subtitle={`${data.stats?.captionsGenerated?.instagram || 0} captions ready`}
             details={[
-              '• Instagram optimized',
-              '• Hashtag strategy included',
-              '• Engagement hooks'
+              'Instagram optimized',
+              'Hashtag strategy included',
+              'Engagement hooks'
             ]}
           />
 
@@ -133,12 +136,12 @@ const InteractiveMindMap: React.FC<InteractiveMindMapProps> = ({
             initialPosition={{ x: 600, y: 350 }}
             isDark={isDark}
             color="yellow"
-            title="🌐 Multi-Language"
+            title="Multi-Language"
             subtitle="12 languages supported"
             details={[
-              `• Native: Original`,
-              `• Current: ${languages.find((l) => l.code === selectedLanguage)?.name || 'Original'}`,
-              '• Auto-translation ready'
+              'Native: Original',
+              `Current: ${languages.find((l) => l.code === selectedLanguage)?.name || 'Original'}`,
+              'Auto-translation ready'
             ]}
           />
 
@@ -146,12 +149,12 @@ const InteractiveMindMap: React.FC<InteractiveMindMapProps> = ({
             initialPosition={{ x: 325, y: 50 }}
             isDark={isDark}
             color="indigo"
-            title="🎯 Target Audience"
+            title="Target Audience"
             subtitle="Content creators & marketers"
             details={[
-              '• Pain point focused',
-              '• Actionable insights',
-              '• Professional tone'
+              'Pain point focused',
+              'Actionable insights',
+              'Professional tone'
             ]}
           />
 
@@ -159,12 +162,12 @@ const InteractiveMindMap: React.FC<InteractiveMindMapProps> = ({
             initialPosition={{ x: 325, y: 420 }}
             isDark={isDark}
             color="red"
-            title="📊 Performance Metrics"
+            title="Performance Metrics"
             subtitle="Data-driven insights"
             details={[
-              '• Engagement prediction: High',
-              `• Viral potential: ${avgViralScore}/10`,
-              '• Completion rate: 85%+'
+              'Engagement prediction: High',
+              `Viral potential: ${avgViralScore}/10`,
+              'Completion rate: 85%+'
             ]}
           />
 
@@ -180,10 +183,13 @@ const InteractiveMindMap: React.FC<InteractiveMindMapProps> = ({
         </div>
       </div>
 
-      <div className="mt-4 text-center">
-        <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
-          💡 Drag the nodes to reorganize your content workflow. Each element represents a key aspect of your video analysis.
-        </p>
+      <div className="mt-6 text-center">
+        <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl ${isDark ? 'bg-blue-500/10 text-blue-300' : 'bg-blue-50 text-blue-700'}`}>
+          <Lightbulb className="w-4 h-4" />
+          <span className="text-sm font-medium">
+            Drag nodes to reorganize your content workflow. Each element represents a key aspect of your video analysis.
+          </span>
+        </div>
       </div>
     </div>
   );

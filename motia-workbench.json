@@ -12,37 +12,37 @@
   {
     "id": "reelflow-main",
     "config": {
+      "src/steps/translateText.step.ts": {
+        "x": -53,
+        "y": -5
+      },
       "src/steps/transcribeVideo.step.ts": {
         "x": 452,
         "y": 37
       },
       "src/steps/submitVideo.step.ts": {
-        "x": 0,
-        "y": 0
+        "x": -188,
+        "y": 349
       },
       "src/steps/packageResults.step.ts": {
         "x": 1418,
         "y": 253
       },
       "src/steps/getJobStatus.step.ts": {
-        "x": 16,
-        "y": 224
+        "x": 317,
+        "y": 461
       },
       "src/steps/captionsInstagram.step.ts": {
         "x": 1006,
         "y": 34
       },
       "src/steps/analyzeMoments.step.ts": {
-        "x": 651,
-        "y": 216
+        "x": 709,
+        "y": 380
       },
       "src/flows/reelflow-main.step.ts": {
-        "x": -316,
-        "y": 5
-      },
-      "src/steps/translateText.step.ts": {
-        "x": 0,
-        "y": 0
+        "x": -364,
+        "y": 118
       }
     }
   }

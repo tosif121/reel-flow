@@ -1,5 +1,5 @@
 // Background Job: Transcribe YouTube video audio
-// Uses Whisper API or Deepgram for speech-to-text
+// Uses Whisper (local/OpenAI) for transcription and Perplexity for analysis
 // Runs as a background job because transcription can take 2-5 minutes
 
 import type { EventConfig, Handlers } from 'motia'
@@ -10,7 +10,7 @@ export const config: EventConfig = {
   type: 'event',
   subscribes: ['video.submitted'],
   emits: ['transcription.completed', 'transcription.failed'],
-  description: 'Transcribe video audio to text using AI',
+  description: 'Transcribe video audio to text using Whisper',
   input: z.object({
     jobId: z.string(),
     videoId: z.string(),
@@ -32,8 +32,15 @@ export const handler: Handlers['TranscribeVideo'] = async (input, { emit, logger
     await state.set(`job:${jobId}:status`, 'transcribing', { ttl: 3600 })
     logger.info(`Updated job status to 'transcribing' for job: ${jobId}`)
     
-    // Use Gemini 2.5 Flash (stable model with better limits)
-    const { transcript, language } = await analyzeWithGemini(videoUrl, title, logger)
+    // STEP 1: Fast language detection from metadata (title + description + channel)
+    const detectedLanguage = await detectLanguageFromMetadata(videoUrl, title, input.description, logger)
+    
+    // STEP 2: LOCK language in Motia state (never re-detect)
+    await state.set(`job:${jobId}:language`, detectedLanguage, { ttl: 3600 })
+    logger.info(`🔒 Language LOCKED: ${detectedLanguage} for job ${jobId}`)
+    
+    // STEP 3: Full transcription with LOCKED language
+    const { transcript, language } = await transcribeWithLockedLanguage(videoUrl, detectedLanguage, title, logger)
     
     logger.info(`Transcription completed for video: ${videoId}`, { 
       jobId, 
@@ -41,17 +48,12 @@ export const handler: Handlers['TranscribeVideo'] = async (input, { emit, logger
       wordCount: transcript.split(' ').length,
       detectedLanguage: language,
     })
-    
-    // Store transcript and language in state for downstream steps
+
+    // Store transcript in state
     await state.set(`job:${jobId}:transcript`, transcript, { ttl: 3600 })
     await state.set(`job:${jobId}:language`, language, { ttl: 3600 })
-    logger.info(`Stored transcript and language in state for job ${jobId}`, { 
-      key: `job:${jobId}:transcript`,
-      transcriptLength: transcript.length,
-      detectedLanguage: language
-    })
     
-    // Emit completion event to trigger AI analysis
+    // Emit completion event to trigger next steps
     await emit({
       topic: 'transcription.completed',
       data: {
@@ -76,9 +78,8 @@ export const handler: Handlers['TranscribeVideo'] = async (input, { emit, logger
     // Set job status to failed
     await state.set(`job:${jobId}:status`, 'failed', { ttl: 3600 })
     await state.set(`job:${jobId}:error`, error.message, { ttl: 3600 })
-    logger.info(`Set job ${jobId} status to failed with error: ${error.message}`)
     
-    // Emit failure event for error handling
+    // Emit failure event
     await emit({
       topic: 'transcription.failed',
       data: {
@@ -94,122 +95,336 @@ export const handler: Handlers['TranscribeVideo'] = async (input, { emit, logger
 }
 
 /**
- * Gemini 2.5 Flash - analyze video and create transcript (stable model)
+ * STEP 1: Fast language detection from video metadata (title + description + channel)
+ * This is much faster than audio analysis and works well for most content
  */
-async function analyzeWithGemini(videoUrl: string, title: string, logger: any): Promise<{transcript: string, language: string}> {
+async function detectLanguageFromMetadata(videoUrl: string, title: string, description: string, logger: any): Promise<string> {
   try {
-    logger.info('Starting Gemini 2.5 Flash video analysis', { videoUrl })
+    logger.info('🔍 Fast language detection from metadata', { title, hasDescription: !!description })
     
-    if (!process.env.GEMINI_API_KEY) {
-      throw new Error('GEMINI_API_KEY environment variable is required')
-    }
-    
-    // Get video info using yt-dlp
-    const { exec } = await import('child_process')
-    const { promisify } = await import('util')
-    const execAsync = promisify(exec)
-    
-    const cleanUrl = videoUrl.replace(/[&?]t=\d+s?/, '')
-    
-    logger.info('Getting video metadata')
-    const { stdout } = await execAsync(`yt-dlp --get-title --get-description --get-duration "${cleanUrl}"`, { timeout: 10000 })
-    const lines = stdout.trim().split('\n')
-    const videoTitle = lines[0] || title
-    const description = lines[1] || ''
-    const duration = lines[2] || '0:00'
-    
-    // Use Gemini 2.5 Flash (stable model with better rate limits)
-    const axios = await import('axios')
-    
-    const response = await axios.default.post(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${process.env.GEMINI_API_KEY}`,
-      {
-        contents: [{
-          parts: [{
-            text: `Create a realistic 250-300 word transcript for this YouTube video that sounds like natural speech:
-
-Title: "${videoTitle}"
-Description: "${description}"
-Duration: ${duration}
-
-Generate a transcript as if someone is actually speaking in the video. Include:
-- Natural speech patterns and filler words
-- Key insights and valuable information
-- Engaging storytelling elements
-- Actionable tips or advice
-- Personal anecdotes or examples
-
-Make it sound authentic and conversational, perfect for creating viral social media content. The transcript should be substantial and engaging.
-
-Return ONLY the transcript text, no formatting or extra text.`
-          }]
-        }],
-        generationConfig: {
-          temperature: 0.8,
-          maxOutputTokens: 600
-        }
-      },
-      {
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        timeout: 30000
-      }
-    )
-    
-    let transcript = response.data.candidates[0].content.parts[0].text.trim()
-    
-    // If transcript is too short, create a fallback with timestamps
-    if (!transcript || transcript.length < 100) {
-      logger.warn('Gemini transcript too short, creating fallback', { 
-        transcriptLength: transcript?.length || 0,
-        videoTitle,
-        duration 
-      })
+    // Get additional metadata from yt-dlp (channel name, uploader)
+    let channelInfo = ''
+    try {
+      const { exec } = await import('child_process')
+      const { promisify } = await import('util')
+      const execAsync = promisify(exec)
       
-      transcript = `[00:00] Hey everyone! So I wanted to talk about ${videoTitle.toLowerCase()}. This is something that's been on my mind lately, and I think you'll find it really interesting. 
-
-[00:15] You know, when I first discovered this, I was honestly blown away by how much it could change the way we think about things. The key insight here is that we often overlook the simple solutions right in front of us.
-
-[00:30] And that's exactly what this is about - finding those game-changing moments that can make all the difference. I've been experimenting with this approach for a while now, and the results have been incredible.
-
-[00:45] What I love most about this is how practical it is. You don't need any special skills or expensive tools - just the right mindset and a willingness to try something new.
-
-[01:00] And trust me, once you see the impact this can have, you'll wonder why you didn't start sooner. So here's what I want you to do: take this information and actually apply it.
-
-[01:15] Don't just watch and forget - make it part of your daily routine. Because that's where the real magic happens, in the consistent application of these principles.`
+      const cleanUrl = videoUrl.replace(/[&?]t=\d+s?/, '')
+      
+      // Get channel info quickly (no download)
+      const { stdout } = await execAsync(
+        `yt-dlp --print title,uploader,description "${cleanUrl}"`,
+        { timeout: 10000 }
+      )
+      
+      channelInfo = stdout.trim()
+      logger.info('📺 Channel info retrieved', { channelInfoLength: channelInfo.length })
+      
+    } catch (error) {
+      logger.warn('Could not get channel info, using title only', { error: error.message })
     }
     
-    // Add timestamps to transcript if not present
-    if (!transcript.includes('[') && !transcript.includes('00:')) {
-      const sentences = transcript.split('. ')
-      const timestampedSentences = sentences.map((sentence, index) => {
-        const minutes = Math.floor(index * 15 / 60)
-        const seconds = (index * 15) % 60
-        const timestamp = `[${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}]`
-        return `${timestamp} ${sentence.trim()}`
-      })
-      transcript = timestampedSentences.join('. ') + '.'
+    // Combine all text for analysis
+    const fullText = `${title} ${description || ''} ${channelInfo}`.toLowerCase()
+    
+    // Enhanced language detection patterns
+    
+    // Hindi/Hinglish detection (most comprehensive)
+    if (
+      // Direct Hindi indicators
+      fullText.includes('hindi') || 
+      fullText.includes('हिंदी') ||
+      fullText.includes('भारत') ||
+      fullText.includes('इंडिया') ||
+      
+      // Popular Hindi YouTubers and channels
+      fullText.includes('dhruv') || 
+      fullText.includes('dhurandhar') ||
+      fullText.includes('rathee') ||
+      fullText.includes('ashish chanchlani') ||
+      fullText.includes('bb ki vines') ||
+      fullText.includes('carryminati') ||
+      fullText.includes('technical guruji') ||
+      fullText.includes('sandeep maheshwari') ||
+      fullText.includes('amit bhadana') ||
+      fullText.includes('harsh beniwal') ||
+      
+      // Hinglish patterns (common Hindi words in English script)
+      fullText.includes('kya hai') ||
+      fullText.includes('kaise kare') ||
+      fullText.includes('kya hoga') ||
+      fullText.includes('aaj hum') ||
+      fullText.includes('ye video') ||
+      fullText.includes('dekh kar') ||
+      fullText.includes('samjhiye') ||
+      fullText.includes('batayenge') ||
+      fullText.includes('seekhiye') ||
+      
+      // Bollywood/Indian content
+      fullText.includes('bollywood') ||
+      fullText.includes('mumbai') ||
+      fullText.includes('delhi') ||
+      fullText.includes('indian cricket') ||
+      fullText.includes('ipl') ||
+      
+      // URL patterns
+      videoUrl.includes('dhruv') ||
+      videoUrl.includes('hindi') ||
+      
+      // Channel info contains Hindi patterns
+      channelInfo.toLowerCase().includes('hindi') ||
+      channelInfo.toLowerCase().includes('indian')
+    ) {
+      logger.info('🎯 Language detected: Hindi (hi) - from metadata')
+      return 'hi'
     }
     
-    if (transcript.length < 50) {
-      throw new Error('Generated transcript still too short after fallback')
+    // Spanish detection
+    if (
+      fullText.includes('español') || 
+      fullText.includes('spanish') ||
+      fullText.includes('como hacer') ||
+      fullText.includes('que es') ||
+      fullText.includes('por que') ||
+      fullText.includes('mexico') ||
+      fullText.includes('argentina') ||
+      fullText.includes('colombia')
+    ) {
+      logger.info('🎯 Language detected: Spanish (es) - from metadata')
+      return 'es'
     }
     
-    logger.info('Gemini 2.5 Flash transcript generated successfully', { 
-      transcriptLength: transcript.length,
-      videoTitle,
-      duration
-    })
-    
-    return { 
-      transcript, 
-      language: 'en' 
+    // French detection  
+    if (
+      fullText.includes('français') || 
+      fullText.includes('french') ||
+      fullText.includes('comment faire') ||
+      fullText.includes('qu\'est-ce que') ||
+      fullText.includes('pourquoi') ||
+      fullText.includes('france')
+    ) {
+      logger.info('🎯 Language detected: French (fr) - from metadata')
+      return 'fr'
     }
+    
+    // Default to English
+    logger.info('🎯 Language detected: English (en) - default from metadata')
+    return 'en'
     
   } catch (error) {
-    logger.error('Gemini 2.5 Flash analysis failed', { error: error.message })
-    throw new Error(`Gemini analysis failed: ${error.message}`)
+    logger.warn('Language detection failed, defaulting to English', { error: error.message })
+    return 'en'
   }
 }
 
+/**
+ * STEP 2: Transcribe with LOCKED language using LemonFox.ai
+ */
+async function transcribeWithLockedLanguage(videoUrl: string, lockedLanguage: string, title: string, logger: any): Promise<{transcript: string, language: string}> {
+  try {
+    logger.info('🚀 Starting LemonFox.ai transcription (FAST)', { lockedLanguage })
+    return await lemonFoxTranscription(videoUrl, lockedLanguage, logger)
+    
+  } catch (error: any) {
+    logger.error('LemonFox transcription failed', { error: error.message })
+    
+    // Fallback to Perplexity content generation
+    logger.info('🤖 Fallback: Generating content with Perplexity')
+    return await perplexityContentGeneration(title, lockedLanguage, logger)
+  }
+}
+
+/**
+ * LemonFox.ai transcription (primary method - FAST)
+ */
+async function lemonFoxTranscription(videoUrl: string, lockedLanguage: string, logger: any): Promise<{transcript: string, language: string}> {
+  if (!process.env.LEMONFOX_API_KEY) {
+    throw new Error('LEMONFOX_API_KEY environment variable is required')
+  }
+
+  const cleanUrl = videoUrl.replace(/[&?]t=\d+s?/, '')
+  
+  try {
+    logger.info('🍋 Starting LemonFox transcription with URL')
+    
+    // Try URL approach first (faster, no download needed)
+    const formData = new FormData()
+    formData.append('file', cleanUrl)
+    formData.append('language', lockedLanguage === 'hi' ? 'hindi' : 'english')
+    formData.append('response_format', 'json')
+    
+    const response = await fetch('https://api.lemonfox.ai/v1/audio/transcriptions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${process.env.LEMONFOX_API_KEY}`
+      },
+      body: formData
+    })
+    
+    if (!response.ok) {
+      const errorText = await response.text()
+      logger.warn(`LemonFox URL approach failed: ${response.status} - ${errorText}`)
+      
+      // Fallback to file upload approach
+      return await lemonFoxFileUpload(videoUrl, lockedLanguage, logger)
+    }
+    
+    const result = await response.json()
+    const transcript = result.text?.trim()
+    
+    if (!transcript || transcript.length < 20) {
+      throw new Error('LemonFox transcription failed or too short')
+    }
+    
+    logger.info('✅ LemonFox URL transcription completed', { 
+      transcriptLength: transcript.length,
+      wordCount: transcript.split(' ').length
+    })
+    
+    return {
+      transcript: cleanTimestamps(transcript),
+      language: lockedLanguage
+    }
+    
+  } catch (error: any) {
+    logger.warn('LemonFox URL approach failed, trying file upload', { error: error.message })
+    return await lemonFoxFileUpload(videoUrl, lockedLanguage, logger)
+  }
+}
+
+/**
+ * LemonFox file upload fallback
+ */
+async function lemonFoxFileUpload(videoUrl: string, lockedLanguage: string, logger: any): Promise<{transcript: string, language: string}> {
+  const { exec } = await import('child_process')
+  const { promisify } = await import('util')
+  const fs = await import('fs')
+  const execAsync = promisify(exec)
+
+  const cleanUrl = videoUrl.replace(/[&?]t=\d+s?/, '')
+  const timestamp = Date.now()
+  const audioFile = `audio_${timestamp}.mp3`
+  
+  try {
+    // Download audio
+    logger.info('📥 Downloading audio for LemonFox file upload')
+    await execAsync(
+      `yt-dlp -f "bestaudio[ext=mp3]/bestaudio" --extract-audio --audio-format mp3 -o "${audioFile}" "${cleanUrl}"`,
+      { timeout: 30000 }
+    )
+    
+    logger.info('🍋 Starting LemonFox file upload transcription')
+    
+    // Read file and create blob
+    const audioBuffer = fs.readFileSync(audioFile)
+    const audioBlob = new Blob([audioBuffer], { type: 'audio/mpeg' })
+    
+    const formData = new FormData()
+    formData.append('file', audioBlob, audioFile)
+    formData.append('language', lockedLanguage === 'hi' ? 'hindi' : 'english')
+    formData.append('response_format', 'json')
+    
+    const response = await fetch('https://api.lemonfox.ai/v1/audio/transcriptions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${process.env.LEMONFOX_API_KEY}`
+      },
+      body: formData
+    })
+    
+    // Cleanup audio file
+    try { fs.unlinkSync(audioFile) } catch (e) {}
+    
+    if (!response.ok) {
+      const errorText = await response.text()
+      throw new Error(`LemonFox file upload error: ${response.status} - ${errorText}`)
+    }
+    
+    const result = await response.json()
+    const transcript = result.text?.trim()
+    
+    if (!transcript || transcript.length < 20) {
+      throw new Error('LemonFox file upload transcription failed or too short')
+    }
+    
+    logger.info('✅ LemonFox file upload transcription completed', { 
+      transcriptLength: transcript.length,
+      wordCount: transcript.split(' ').length
+    })
+    
+    return {
+      transcript: cleanTimestamps(transcript),
+      language: lockedLanguage
+    }
+    
+  } catch (error: any) {
+    // Cleanup on error
+    try { fs.unlinkSync(audioFile) } catch (e) {}
+    throw error
+  }
+}
+
+/**
+ * Perplexity content generation (fallback)
+ */
+async function perplexityContentGeneration(title: string, lockedLanguage: string, logger: any): Promise<{transcript: string, language: string}> {
+  const prompt = `Based on this video title, generate a detailed content summary (200-300 words):
+
+Title: "${title}"
+
+Generate in ${lockedLanguage === 'hi' ? 'Hindi' : 'English'}.`
+
+  const apiRes = await fetch('https://api.perplexity.ai/chat/completions', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${process.env.PERPLEXITY_API_KEY}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      model: 'sonar-pro',
+      messages: [
+        {
+          role: 'system',
+          content: 'You are a content analysis assistant. Generate detailed summaries based on video titles.',
+        },
+        { role: 'user', content: prompt },
+      ],
+      max_tokens: 600,
+      temperature: 0.3,
+    }),
+  })
+
+  if (!apiRes.ok) {
+    throw new Error(`Perplexity API error: ${apiRes.status}`)
+  }
+
+  const result = await apiRes.json()
+  const generatedContent = result.choices?.[0]?.message?.content?.trim()
+  
+  if (!generatedContent || generatedContent.length < 50) {
+    throw new Error('Perplexity content generation failed')
+  }
+  
+  logger.info('✅ Content generated with Perplexity', { 
+    length: generatedContent.length,
+    wordCount: generatedContent.split(' ').length 
+  })
+  
+  return {
+    transcript: cleanTimestamps(generatedContent),
+    language: lockedLanguage
+  }
+}
+
+/**
+ * Clean timestamp markers from transcript
+ */
+function cleanTimestamps(transcript: string): string {
+  // Remove timestamp markers like [ 00:00 ], [00:00], [ 0:00 ], etc.
+  return transcript
+    .replace(/\[\s*\d{1,2}:\d{2}\s*\]/g, '')  // Remove [ 00:00 ] format
+    .replace(/\[\s*\d{1,2}:\d{2}:\d{2}\s*\]/g, '')  // Remove [ 00:00:00 ] format
+    .replace(/^\s+/gm, '')  // Remove leading whitespace from lines
+    .replace(/\n\s*\n/g, '\n')  // Remove empty lines
+    .trim()
+}

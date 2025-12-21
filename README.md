@@ -2,6 +2,8 @@
 
 > Turn YouTube videos into viral Instagram captions in 30-60 seconds
 
+![ReelFlow AI Workflow](reelflow-ui/public/reel-flow.png)
+
 ReelFlow AI uses Motia's event-driven architecture to orchestrate AI services, transforming YouTube videos into 5 excellent, viral-ready Instagram captions with hashtags.
 
 **🔗 Repository**: https://github.com/tosif121/reel-flow.git
@@ -287,6 +289,9 @@ reelflow-ui/
 ## 🏗️ Architecture
 
 ### Event-Driven Workflow
+
+![ReelFlow Motia Workflow](reelflow-ui/public/reel-flow.png)
+
 ```
 📹 submitVideo.step.ts        # API endpoint
     ↓ [emits: video.submitted]
@@ -298,6 +303,8 @@ reelflow-ui/
     ↓ [emits: captions.instagram.completed]
 📦 packageResults.step.ts     # Combines all results
 ```
+
+**Motia Workbench Visualization**: The screenshot above shows the complete event-driven workflow as visualized in Motia's workbench interface, demonstrating the orchestration of AI services for viral content generation.
 
 ### Modular Frontend Architecture
 
@@ -415,6 +422,8 @@ curl http://localhost:3001/api/reelflow/status/job_abc123
 ```
 
 ## 🎬 Live Demo
+
+![ReelFlow Workflow](reelflow-ui/public/reel-flow.png)
 
 1. **Start the application** following the Quick Start guide
 2. **Open the UI**: http://localhost:3000

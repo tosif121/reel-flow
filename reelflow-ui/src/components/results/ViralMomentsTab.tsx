@@ -1,6 +1,6 @@
 'use client';
 
-import { TrendingUp, Copy, Check } from 'lucide-react';
+import { TrendingUp, Copy, Check, Zap, Target, Smartphone, BarChart3, Award, Lightbulb } from 'lucide-react';
 
 interface ViralMoment {
   start: string;
@@ -70,8 +70,9 @@ const ViralMomentsTab: React.FC<ViralMomentsTabProps> = ({
   return (
     <div className="space-y-6">
       <div className="text-center mb-8">
-        <h2 className={`text-3xl font-bold mb-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>
-          🔥 Viral Moments Analysis
+        <h2 className={`text-3xl font-bold mb-2 flex items-center justify-center gap-3 ${isDark ? 'text-white' : 'text-gray-900'}`}>
+          <Zap className="w-8 h-8 text-orange-500" />
+          Viral Moments Analysis
         </h2>
         <p className={`text-lg ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
           AI-identified moments with highest engagement potential
@@ -121,35 +122,39 @@ const ViralMomentsTab: React.FC<ViralMomentsTabProps> = ({
 
           <div className="grid md:grid-cols-2 gap-6">
             <div>
-              <h4 className={`text-lg font-bold mb-3 ${isDark ? 'text-white' : 'text-gray-900'}`}>
-                💡 Why This Will Go Viral
+              <h4 className={`text-lg font-bold mb-3 flex items-center gap-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                <Lightbulb className="w-5 h-5 text-yellow-500" />
+                Why This Will Go Viral
               </h4>
               <p className={`text-base mb-4 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
                 {moment.reason}
               </p>
               
               <div className="space-y-3">
-                <div>
+                <div className="flex items-center gap-2">
+                  <Target className="w-4 h-4 text-purple-500" />
                   <span className={`text-sm font-semibold ${isDark ? 'text-purple-400' : 'text-purple-600'}`}>
-                    🎯 Hook Potential:
+                    Hook Potential:
                   </span>
                   <span className={`text-sm ml-2 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
                     {moment.hookPotential || 'High potential'}
                   </span>
                 </div>
                 
-                <div>
+                <div className="flex items-center gap-2">
+                  <Smartphone className="w-4 h-4 text-blue-500" />
                   <span className={`text-sm font-semibold ${isDark ? 'text-blue-400' : 'text-blue-600'}`}>
-                    📱 Best Platform:
+                    Best Platform:
                   </span>
                   <span className={`text-sm ml-2 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
                     {moment.platform || 'All platforms'}
                   </span>
                 </div>
                 
-                <div>
+                <div className="flex items-center gap-2">
+                  <BarChart3 className="w-4 h-4 text-green-500" />
                   <span className={`text-sm font-semibold ${isDark ? 'text-green-400' : 'text-green-600'}`}>
-                    📊 Engagement Prediction:
+                    Engagement Prediction:
                   </span>
                   <span className={`text-sm ml-2 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
                     {moment.engagementPrediction || 'High engagement expected'}
@@ -159,8 +164,9 @@ const ViralMomentsTab: React.FC<ViralMomentsTabProps> = ({
             </div>
 
             <div>
-              <h4 className={`text-lg font-bold mb-3 ${isDark ? 'text-white' : 'text-gray-900'}`}>
-                📝 Viral Content
+              <h4 className={`text-lg font-bold mb-3 flex items-center gap-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                <Copy className="w-5 h-5 text-blue-500" />
+                Viral Content
               </h4>
               <div
                 className={`p-4 rounded-2xl border ${
@@ -186,9 +192,10 @@ const ViralMomentsTab: React.FC<ViralMomentsTabProps> = ({
                 </button>
                 
                 <button
-                  className="px-3 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-500 transition-all duration-300 text-sm"
+                  className="px-3 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-500 transition-all duration-300 text-sm flex items-center gap-2"
                 >
-                  🎬 Create Reel
+                  <Zap className="w-3 h-3" />
+                  Create Reel
                 </button>
               </div>
             </div>
@@ -202,8 +209,9 @@ const ViralMomentsTab: React.FC<ViralMomentsTabProps> = ({
           isDark ? 'bg-white/5 border-white/10' : 'bg-white/80 border-gray-200 shadow-xl'
         }`}
       >
-        <h3 className={`text-xl font-bold mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>
-          📊 Viral Potential Summary
+        <h3 className={`text-xl font-bold mb-4 flex items-center gap-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>
+          <BarChart3 className="w-6 h-6 text-indigo-500" />
+          Viral Potential Summary
         </h3>
         
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

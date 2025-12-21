@@ -134,12 +134,12 @@ export const handler: Handlers['GetJobStatus'] = async (req, { logger, state }) 
     
     const message = messageMap[status as keyof typeof messageMap] || 'Processing...'
     
-    // Estimate time remaining (updated for fast processing)
+    // Estimate time remaining (updated for ultra-fast processing)
     const timeMap = {
-      submitted: '30-60 seconds',
-      transcribing: '20-40 seconds',
-      analyzing: '15-30 seconds',
-      generating: '10-20 seconds',
+      submitted: '15-25 seconds',
+      transcribing: '10-20 seconds',
+      analyzing: '8-15 seconds',
+      generating: '5-10 seconds',
       completed: '0 seconds',
       failed: 'N/A',
     }

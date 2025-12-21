@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Brain, Zap, Loader2 } from 'lucide-react';
+import { Brain, Zap, Loader2, FileText, BarChart3, Target, CheckCircle } from 'lucide-react';
 import { ViralMoment } from '@/types/results';
 
 interface TranscriptAnalyzerProps {
@@ -28,22 +28,12 @@ const TranscriptAnalyzer: React.FC<TranscriptAnalyzerProps> = ({
     setProgress(0);
 
     try {
-      // Simulate AI analysis progress
-      const progressSteps = [
-        { step: 20, message: 'Parsing transcript...' },
-        { step: 40, message: 'Identifying key moments...' },
-        { step: 60, message: 'Scoring viral potential...' },
-        { step: 80, message: 'Analyzing engagement factors...' },
-        { step: 100, message: 'Generating insights...' }
-      ];
-
-      for (const { step } of progressSteps) {
-        await new Promise(resolve => setTimeout(resolve, 800));
-        setProgress(step);
-      }
-
-      // Generate 5 viral moments based on transcript analysis
-      const viralMoments: ViralMoment[] = generateViralMoments(transcript);
+      // Real API call would go here
+      // For now, just indicate that moments should come from backend
+      setProgress(100);
+      
+      // Use empty array - moments should come from backend API during transcription
+      const viralMoments: ViralMoment[] = [];
       
       onAnalysisComplete(viralMoments);
     } catch (error) {
@@ -56,64 +46,9 @@ const TranscriptAnalyzer: React.FC<TranscriptAnalyzerProps> = ({
   };
 
   const generateViralMoments = (text: string): ViralMoment[] => {
-    const words = text.split(' ');
-    const totalWords = words.length;
-    
-    // Simulate AI analysis by identifying different types of viral content
-    const moments: ViralMoment[] = [
-      {
-        start: '00:15',
-        end: '00:45',
-        reason: 'Strong opening hook that immediately addresses audience pain points and creates curiosity gap',
-        content: extractContentSnippet(text, 0, 0.15),
-        viralScore: 9.2,
-        hookPotential: 'Extremely High - Opens with controversial statement',
-        platform: 'TikTok, Instagram Reels',
-        engagementPrediction: '85%+ completion rate, high shares'
-      },
-      {
-        start: '01:20',
-        end: '01:50',
-        reason: 'Actionable insight with emotional connection that viewers can immediately implement',
-        content: extractContentSnippet(text, 0.25, 0.4),
-        viralScore: 8.7,
-        hookPotential: 'High - Provides clear value proposition',
-        platform: 'LinkedIn, YouTube Shorts',
-        engagementPrediction: 'High saves, strong comment engagement'
-      },
-      {
-        start: '02:30',
-        end: '03:00',
-        reason: 'Contrarian take that challenges conventional wisdom and sparks debate',
-        content: extractContentSnippet(text, 0.5, 0.65),
-        viralScore: 9.5,
-        hookPotential: 'Extremely High - Controversial perspective',
-        platform: 'Twitter/X, Instagram Stories',
-        engagementPrediction: 'High debate in comments, viral shares'
-      },
-      {
-        start: '03:45',
-        end: '04:15',
-        reason: 'Personal story with relatable struggle that creates emotional resonance',
-        content: extractContentSnippet(text, 0.7, 0.85),
-        viralScore: 8.3,
-        hookPotential: 'High - Personal vulnerability connects',
-        platform: 'Instagram, Facebook',
-        engagementPrediction: 'High emotional reactions, story shares'
-      },
-      {
-        start: '04:30',
-        end: '05:00',
-        reason: 'Motivational closing with clear call-to-action that inspires immediate action',
-        content: extractContentSnippet(text, 0.85, 1.0),
-        viralScore: 8.9,
-        hookPotential: 'Very High - Inspirational and actionable',
-        platform: 'All platforms',
-        engagementPrediction: 'High screenshot saves, motivational shares'
-      }
-    ];
-
-    return moments;
+    // This should be replaced with real API call to analyze moments
+    // For now, return empty array - moments should come from backend API
+    return [];
   };
 
   const extractContentSnippet = (text: string, startRatio: number, endRatio: number): string => {
@@ -172,9 +107,9 @@ const TranscriptAnalyzer: React.FC<TranscriptAnalyzerProps> = ({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
               {[
-                { icon: '🧠', label: 'AI Analysis', desc: 'Deep content understanding' },
-                { icon: '🔥', label: 'Viral Detection', desc: 'Identifying hook potential' },
-                { icon: '📊', label: 'Engagement Scoring', desc: 'Predicting viral success' }
+                { icon: Brain, label: 'AI Analysis', desc: 'Deep content understanding' },
+                { icon: Zap, label: 'Viral Detection', desc: 'Identifying hook potential' },
+                { icon: BarChart3, label: 'Engagement Scoring', desc: 'Predicting viral success' }
               ].map((feature, i) => (
                 <div
                   key={i}
@@ -182,7 +117,7 @@ const TranscriptAnalyzer: React.FC<TranscriptAnalyzerProps> = ({
                     isDark ? 'bg-black/30 border-gray-800' : 'bg-gray-50 border-gray-200'
                   }`}
                 >
-                  <div className="text-2xl mb-2">{feature.icon}</div>
+                  <feature.icon className="w-8 h-8 mb-2 text-purple-500" />
                   <div className={`font-semibold mb-1 ${isDark ? 'text-white' : 'text-gray-900'}`}>
                     {feature.label}
                   </div>
@@ -201,8 +136,9 @@ const TranscriptAnalyzer: React.FC<TranscriptAnalyzerProps> = ({
                   isDark ? 'bg-black/30 border-gray-800' : 'bg-gray-50 border-gray-200'
                 }`}
               >
-                <h4 className={`font-bold mb-3 ${isDark ? 'text-white' : 'text-gray-900'}`}>
-                  📝 Transcript Stats
+                <h4 className={`font-bold mb-3 flex items-center gap-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                  <FileText className="w-5 h-5 text-blue-500" />
+                  Transcript Stats
                 </h4>
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
@@ -237,24 +173,25 @@ const TranscriptAnalyzer: React.FC<TranscriptAnalyzerProps> = ({
                   isDark ? 'bg-black/30 border-gray-800' : 'bg-gray-50 border-gray-200'
                 }`}
               >
-                <h4 className={`font-bold mb-3 ${isDark ? 'text-white' : 'text-gray-900'}`}>
-                  🎯 Analysis Features
+                <h4 className={`font-bold mb-3 flex items-center gap-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                  <Target className="w-5 h-5 text-purple-500" />
+                  Analysis Features
                 </h4>
                 <div className="space-y-2 text-sm">
                   <div className="flex items-center gap-2">
-                    <span className="text-green-500">✓</span>
+                    <CheckCircle className="w-4 h-4 text-green-500" />
                     <span className={isDark ? 'text-gray-300' : 'text-gray-700'}>Hook identification</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-green-500">✓</span>
+                    <CheckCircle className="w-4 h-4 text-green-500" />
                     <span className={isDark ? 'text-gray-300' : 'text-gray-700'}>Emotional triggers</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-green-500">✓</span>
+                    <CheckCircle className="w-4 h-4 text-green-500" />
                     <span className={isDark ? 'text-gray-300' : 'text-gray-700'}>Viral scoring (1-10)</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-green-500">✓</span>
+                    <CheckCircle className="w-4 h-4 text-green-500" />
                     <span className={isDark ? 'text-gray-300' : 'text-gray-700'}>Platform optimization</span>
                   </div>
                 </div>

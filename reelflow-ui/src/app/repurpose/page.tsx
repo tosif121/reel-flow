@@ -68,6 +68,12 @@ export default function RepurposePage() {
 
       const data = await response.json();
 
+      // Verify the job was created by checking status immediately
+      const statusResponse = await fetch(`${apiUrl}/api/reelflow/status/${data.jobId}`);
+      if (!statusResponse.ok) {
+        throw new Error('Job created but status check failed');
+      }
+
       // Store job in history
       const jobHistory = JSON.parse(localStorage.getItem('reelflow_history') || '[]');
       const newJob = {
@@ -85,8 +91,16 @@ export default function RepurposePage() {
       localStorage.setItem('reelflow_history', JSON.stringify(jobHistory));
       setJobHistory(jobHistory); // Update state to show new job immediately
 
-      // Redirect directly to results page
-      window.location.href = `/results/${data.jobId}`;
+      // Clear form
+      setVideoUrl('');
+      setTitle('');
+      setDescription('');
+
+      // Redirect to results page with a small delay to ensure job is ready
+      setTimeout(() => {
+        window.location.href = `/results/${data.jobId}`;
+      }, 1000);
+      
     } catch (err) {
       console.error('Submit error:', err);
       const errorMessage = err instanceof Error ? err.message : 'Failed to submit video. Please check your connection and try again.';

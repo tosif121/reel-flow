@@ -10,7 +10,7 @@ ReelFlow AI uses Motia's event-driven architecture to orchestrate AI services, t
 
 ## 🚀 **LIVE DEMO**
 
-**🌐 Frontend (Vercel)**: https://reelflow-ai-frontend-phiniroue-tosif121s-projects.vercel.app  
+**🌐 Frontend (Vercel)**: https://reelflow-ai-frontend-19sjz0iru-tosif121s-projects.vercel.app  
 **⚡ Backend (Motia Cloud)**: https://xg08n8-kec06f.osif-s7qgcdsdrx.motia.cloud  
 **📊 API Gateway**: https://xg08n8-kec06f.osif-s7qgcdsdrx.motia.cloud/api/reelflow
 
@@ -433,7 +433,7 @@ curl https://xg08n8-kec06f.osif-s7qgcdsdrx.motia.cloud/api/reelflow/status/job_a
 
 ![ReelFlow Workflow](reelflow-ui/public/reel-flow.png)
 
-**🌐 LIVE APPLICATION**: https://reelflow-ai-frontend-phiniroue-tosif121s-projects.vercel.app
+**🌐 LIVE APPLICATION**: https://reelflow-ai-frontend-19sjz0iru-tosif121s-projects.vercel.app
 
 **🚀 Quick Test:**
 1. **Open the live app**: Click the link above
@@ -463,7 +463,7 @@ curl https://xg08n8-kec06f.osif-s7qgcdsdrx.motia.cloud/api/reelflow/status/job_a
 ### ✅ **PRODUCTION DEPLOYMENT COMPLETE**
 
 **🌐 Frontend**: Deployed on Vercel  
-- **URL**: https://reelflow-ai-frontend-phiniroue-tosif121s-projects.vercel.app
+- **URL**: https://reelflow-ai-frontend-19sjz0iru-tosif121s-projects.vercel.app
 - **Status**: ✅ Live and operational
 - **Features**: Mobile-responsive, dark/light themes, real-time updates
 
@@ -527,7 +527,7 @@ vercel --prod
 
 **🚀 ReelFlow AI is LIVE and ready to use!**
 
-- **Frontend**: https://reelflow-ai-frontend-phiniroue-tosif121s-projects.vercel.app
+- **Frontend**: https://reelflow-ai-frontend-19sjz0iru-tosif121s-projects.vercel.app
 - **Backend**: https://xg08n8-kec06f.osif-s7qgcdsdrx.motia.cloud
 - **Status**: ✅ Fully operational with LemonFox + Perplexity AI integration
 - **Performance**: 30-60 second complete workflows

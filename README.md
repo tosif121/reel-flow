@@ -10,6 +10,7 @@ ReelFlow AI uses Motia's event-driven architecture to orchestrate AI services, t
 
 ## 🚀 **LIVE DEMO**
 
+**🎬 Demo Video**: https://youtu.be/yo9RZpZKYpc  
 **🌐 Frontend (Vercel)**: https://reel-flow-ui.vercel.app/  
 **⚡ Backend (Motia Cloud)**: https://q5ewl2-hd8ryq.osif-s7qgcdsdrx.motia.cloud  
 **📊 API Gateway**: https://q5ewl2-hd8ryq.osif-s7qgcdsdrx.motia.cloud/api/reelflow
@@ -463,6 +464,8 @@ curl https://q5ewl2-hd8ryq.osif-s7qgcdsdrx.motia.cloud/api/reelflow/status/job_a
 ## 🎬 Live Demo
 
 ![ReelFlow Workflow](reelflow-ui/public/reel-flow.png)
+
+**🎬 DEMO VIDEO**: https://youtu.be/yo9RZpZKYpc
 
 **🌐 LIVE APPLICATION**: https://reel-flow-ui.vercel.app/
 

@@ -97,22 +97,22 @@ export default function HomePage() {
             <h1
               className={`text-6xl md:text-7xl font-bold mb-6 leading-tight ${isDark ? 'text-white' : 'text-gray-900'}`}
             >
-              Turn YouTube videos into
+              Complete AI-powered
               <span className="bg-linear-to-r from-purple-400 via-pink-400 to-blue-400 bg-clip-text text-transparent animate-gradient">
-                viral Instagram
+                content analysis
               </span>
-              captions
+              platform
             </h1>
 
             <p className={`text-xl md:text-2xl mb-12 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
-              AI finds viral moments → Generates 5 excellent captions → Ready to post
+              YouTube videos → Full transcripts → Viral moments → Instagram captions → Content insights
             </p>
 
             {/* Stats */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12 max-w-4xl mx-auto">
               {[
-                { icon: Clock, value: '30-60s', label: 'Processing Time', color: 'purple' },
-                { icon: Zap, value: '5 Captions', label: 'Viral-Ready Posts', color: 'pink' },
+                { icon: Clock, value: '30-60s', label: 'Complete Analysis', color: 'purple' },
+                { icon: Zap, value: '12+ Features', label: 'AI-Powered Tools', color: 'pink' },
                 { icon: DollarSign, value: '2+ Hours', label: 'Time Saved Per Video', color: 'blue' },
               ].map((stat, i) => (
                 <div
@@ -176,21 +176,26 @@ export default function HomePage() {
               {[
                 {
                   icon: Mic,
-                  title: 'AI Transcription',
-                  desc: 'Accurate speech-to-text with timestamps',
+                  title: 'Full Transcription',
+                  desc: 'Complete transcripts with 12+ language support',
                   color: 'purple',
                 },
-                { icon: Brain, title: 'Viral Moments', desc: 'AI finds the most engaging segments', color: 'pink' },
+                { 
+                  icon: Brain, 
+                  title: '5 Viral Moments', 
+                  desc: 'AI identifies highest-potential segments with scoring', 
+                  color: 'pink' 
+                },
                 {
                   icon: Smartphone,
                   title: 'Instagram Captions',
-                  desc: '5 viral-ready captions with hashtags',
+                  desc: '5 viral-ready captions with strategic hashtags',
                   color: 'blue',
                 },
                 {
                   icon: Zap,
-                  title: 'Lightning Fast',
-                  desc: 'Complete processing in 30-60 seconds',
+                  title: 'Content Insights',
+                  desc: 'Sentiment analysis, topic breakdown, translations',
                   color: 'green',
                 },
               ].map((feature, i) => (

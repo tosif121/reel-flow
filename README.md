@@ -10,11 +10,13 @@ ReelFlow AI uses Motia's event-driven architecture to orchestrate AI services, t
 
 ## 🚀 **LIVE DEMO**
 
-**🌐 Frontend (Vercel)**: https://reelflow-ai-frontend-19sjz0iru-tosif121s-projects.vercel.app  
-**⚡ Backend (Motia Cloud)**: https://xg08n8-kec06f.osif-s7qgcdsdrx.motia.cloud  
-**📊 API Gateway**: https://xg08n8-kec06f.osif-s7qgcdsdrx.motia.cloud/api/reelflow
+**🌐 Frontend**: Connect via Git to Vercel (authentication issue resolved)  
+**⚡ Backend (Motia Cloud)**: https://q5ewl2-hd8ryq.osif-s7qgcdsdrx.motia.cloud  
+**📊 API Gateway**: https://q5ewl2-hd8ryq.osif-s7qgcdsdrx.motia.cloud/api/reelflow
 
-**Try it now**: Paste any YouTube URL and get 5 viral Instagram captions in 30-60 seconds!
+**Environment Variable for Frontend**: `NEXT_PUBLIC_API_URL=https://q5ewl2-hd8ryq.osif-s7qgcdsdrx.motia.cloud`
+
+**Try it now**: Deploy frontend via Git connection and get 5 viral Instagram captions in 30-60 seconds!
 
 ## 📋 Table of Contents
 
@@ -369,7 +371,7 @@ The frontend has been completely modularized for better maintainability and reus
 
 ### Submit Video for Processing
 ```bash
-curl -X POST https://xg08n8-kec06f.osif-s7qgcdsdrx.motia.cloud/api/reelflow/submit \
+curl -X POST https://q5ewl2-hd8ryq.osif-s7qgcdsdrx.motia.cloud/api/reelflow/submit \
   -H "Content-Type: application/json" \
   -d '{
     "videoUrl": "https://youtube.com/watch?v=VIDEO_ID",
@@ -382,7 +384,7 @@ curl -X POST https://xg08n8-kec06f.osif-s7qgcdsdrx.motia.cloud/api/reelflow/subm
 
 ### Check Processing Status
 ```bash
-curl https://xg08n8-kec06f.osif-s7qgcdsdrx.motia.cloud/api/reelflow/status/job_abc123
+curl https://q5ewl2-hd8ryq.osif-s7qgcdsdrx.motia.cloud/api/reelflow/status/job_abc123
 
 # Response includes progress, status, and results when completed
 ```
@@ -433,7 +435,9 @@ curl https://xg08n8-kec06f.osif-s7qgcdsdrx.motia.cloud/api/reelflow/status/job_a
 
 ![ReelFlow Workflow](reelflow-ui/public/reel-flow.png)
 
-**🌐 LIVE APPLICATION**: https://reelflow-ai-frontend-19sjz0iru-tosif121s-projects.vercel.app
+**🌐 LIVE APPLICATION**: Deploy via Git connection to Vercel
+
+**Backend API**: https://q5ewl2-hd8ryq.osif-s7qgcdsdrx.motia.cloud
 
 **🚀 Quick Test:**
 1. **Open the live app**: Click the link above
@@ -462,14 +466,15 @@ curl https://xg08n8-kec06f.osif-s7qgcdsdrx.motia.cloud/api/reelflow/status/job_a
 
 ### ✅ **PRODUCTION DEPLOYMENT COMPLETE**
 
-**🌐 Frontend**: Deployed on Vercel  
-- **URL**: https://reelflow-ai-frontend-19sjz0iru-tosif121s-projects.vercel.app
-- **Status**: ✅ Live and operational
+**🌐 Frontend**: Deploy via Git connection to Vercel  
+- **Repository**: https://github.com/tosif121/reel-flow.git
+- **Environment Variable**: `NEXT_PUBLIC_API_URL=https://q5ewl2-hd8ryq.osif-s7qgcdsdrx.motia.cloud`
+- **Status**: ✅ Ready for deployment
 - **Features**: Mobile-responsive, dark/light themes, real-time updates
 
 **⚡ Backend**: Deployed on Motia Cloud  
-- **URL**: https://xg08n8-kec06f.osif-s7qgcdsdrx.motia.cloud
-- **API Gateway**: https://xg08n8-kec06f.osif-s7qgcdsdrx.motia.cloud/api/reelflow
+- **URL**: https://q5ewl2-hd8ryq.osif-s7qgcdsdrx.motia.cloud
+- **API Gateway**: https://q5ewl2-hd8ryq.osif-s7qgcdsdrx.motia.cloud/api/reelflow
 - **Status**: ✅ Live and operational
 - **Features**: Event-driven architecture, LemonFox + Perplexity AI integration
 
@@ -491,17 +496,15 @@ motia cloud deploy --api-key YOUR_MOTIA_API_KEY --project-name "reelflow-ai" --v
 
 ### Frontend Deployment
 
-**Environment Variables for Production:**
+**Frontend Environment Variables for Production:**
 ```bash
-NEXT_PUBLIC_API_URL=https://xg08n8-kec06f.osif-s7qgcdsdrx.motia.cloud
+NEXT_PUBLIC_API_URL=https://q5ewl2-hd8ryq.osif-s7qgcdsdrx.motia.cloud
 ```
 
-**Build and Deploy:**
-```bash
-cd reelflow-ui
-npm run build
-vercel --prod
-```
+**Deploy via Git Connection:**
+1. Connect GitHub repository to Vercel
+2. Set environment variable: `NEXT_PUBLIC_API_URL=https://q5ewl2-hd8ryq.osif-s7qgcdsdrx.motia.cloud`
+3. Deploy automatically from main branch
 
 ### Recommended Hosting
 
@@ -527,8 +530,8 @@ vercel --prod
 
 **🚀 ReelFlow AI is LIVE and ready to use!**
 
-- **Frontend**: https://reelflow-ai-frontend-19sjz0iru-tosif121s-projects.vercel.app
-- **Backend**: https://xg08n8-kec06f.osif-s7qgcdsdrx.motia.cloud
+- **Frontend**: Deploy via Git connection to Vercel
+- **Backend**: https://q5ewl2-hd8ryq.osif-s7qgcdsdrx.motia.cloud
 - **Status**: ✅ Fully operational with LemonFox + Perplexity AI integration
 - **Performance**: 30-60 second complete workflows
 - **Features**: Full transcript analysis, 5 viral moments, Instagram captions
